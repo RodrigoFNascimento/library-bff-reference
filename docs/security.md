@@ -43,7 +43,7 @@ In development, `UseEphemeral` creates an in-memory certificate on each run. In 
 
 ## Secrets
 
-`appsettings.json` contains the secrets empty, and the application does not start until they are provided. In development, `ApplicationCredentials:Password` comes from the .NET user secrets, which stay outside the repository; the [README](../README.md#run) shows how to set it. The `PseudonymKey` in `appsettings.Development.json` is public and serves only local runs. In other environments, use variables such as `Jwt__SigningCertificate__Password` or a secret vault.
+`appsettings.json` contains the secrets empty, and the application does not start until they are provided. In development, `ApplicationCredentials:Password` and `Sso:EbookPartner:PseudonymKey` come from the .NET user secrets, which stay outside the repository; the [README](../README.md#run) shows how to set them. In other environments, use variables such as `Jwt__SigningCertificate__Password` or a secret vault.
 
 ## Proxies
 

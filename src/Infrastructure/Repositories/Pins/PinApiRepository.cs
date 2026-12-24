@@ -30,8 +30,15 @@ internal sealed class PinApiRepository : DownstreamApiRepository, IPinRepository
         return await SendAsync(
             request,
             cancellationToken,
-            static statusCode => statusCode == HttpStatusCode.UnprocessableEntity
-                ? new SecurityError("Invalid PIN.", SecurityFailures.InvalidPin)
-                : null);
+            static statusCode => statusCode switch
+            {
+                HttpStatusCode.UnprocessableEntity => new SecurityError(
+                    "Invalid PIN.",
+                    SecurityFailures.InvalidPin),
+                HttpStatusCode.Locked => new SecurityError(
+                    "Too many invalid attempts. Try again later.",
+                    SecurityFailures.AuthenticationTemporarilyBlocked),
+                _ => null
+            });
     }
 }

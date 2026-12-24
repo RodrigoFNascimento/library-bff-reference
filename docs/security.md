@@ -66,6 +66,12 @@ Only one key is published at a time. Replacing the certificate therefore invalid
 
 In development, `UseEphemeral` creates an in-memory certificate on each run. In other environments, provide a `.pfx` or `.pem` file in `FilePath`.
 
+## PIN
+
+The PIN has only four digits, so limiting the attempts is what protects it. The PIN API counts the attempts and blocks the card, because the BFF has no storage of its own. While the card is blocked, even the correct PIN receives `429` with the code `security.authentication_temporarily_blocked`, the same as a blocked login.
+
+The simulated API blocks the card for one minute after five consecutive invalid PINs. A real one should block it for longer.
+
 ## Feature flags
 
 | Flag | Effect when disabled |

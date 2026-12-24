@@ -67,6 +67,7 @@ docker compose up --build
 | `ana` | `reading123` | `1234` | On-time, overdue, and reserved loans; a fine and holds |
 | `bruno` | `reading123` | `4321` | One loan that has reached the renewal limit |
 | `carla` | `reading123` | `9999` | Blocked card |
+| `diego` | `reading123` | `2468` | No loans |
 
 | Book | Checkout result |
 | --- | --- |

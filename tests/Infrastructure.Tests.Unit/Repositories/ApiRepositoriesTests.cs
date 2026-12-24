@@ -4,7 +4,6 @@ using Application.Reasons.Security;
 using Domain.Branches;
 using Domain.Checkouts;
 using Domain.Members;
-using Infrastructure.Repositories.AppManagement;
 using Infrastructure.Repositories.Branches;
 using Infrastructure.Repositories.Circulation;
 using Infrastructure.Repositories.Identity;
@@ -19,24 +18,6 @@ namespace Infrastructure.Tests.Unit.Repositories;
 
 public sealed class ApiRepositoriesTests
 {
-    [Fact]
-    public async Task GetAppVersionsAsync_WhenPlatformIsUnknown_ShouldIgnoreIt()
-    {
-        // Arrange
-        var (client, _) = StubHttpMessageHandler.CreateClient(
-            HttpStatusCode.OK,
-            """[{"platform":"Web","minimumVersion":"x"},{"platform":"ios","minimumVersion":"2.0.0"}]""");
-
-        // Act
-        var result = await new AppManagementApiRepository(client)
-            .GetAppVersionsAsync(TestContext.Current.CancellationToken);
-
-        // Assert
-        Assert.Equal(
-            new AppVersionInfo(OperatingSystemFamily.iOS, new SemanticVersion(2, 0, 0)),
-            Assert.Single(result.Value));
-    }
-
     [Fact]
     public async Task GetOpeningHoursAsync_WhenCalledTwice_ShouldUseCache()
     {

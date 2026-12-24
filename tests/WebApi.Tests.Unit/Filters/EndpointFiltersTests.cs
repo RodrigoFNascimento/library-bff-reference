@@ -47,6 +47,44 @@ public sealed class EndpointFiltersTests
     }
 
     [Theory]
+    [InlineData(nameof(BusinessError), LogLevel.Warning)]
+    [InlineData(nameof(ClientUpgradeRequiredError), LogLevel.Warning)]
+    [InlineData(nameof(ValidationError), LogLevel.Warning)]
+    [InlineData(nameof(Error), LogLevel.Error)]
+    public async Task ClientVersionFilter_WhenVersionIsRejected_ShouldLogOnlyOutagesAsErrors(
+        string errorType,
+        LogLevel expectedLevel)
+    {
+        // Arrange
+        var exception = new InvalidOperationException("cause");
+        Error error = errorType switch
+        {
+            nameof(BusinessError) => new BusinessError(),
+            nameof(ClientUpgradeRequiredError) => new ClientUpgradeRequiredError(new SemanticVersion(1, 0, 0)),
+            nameof(ValidationError) => new ValidationError("header", "message"),
+            _ => new Error("message")
+        };
+        var logger = Substitute.For<ILogger<ClientVersionValidationFilter>>();
+        logger
+            .IsEnabled(expectedLevel)
+            .Returns(true);
+        var service = Substitute.For<IClientVersionService>();
+        service
+            .CheckAsync(default!, default, TestContext.Current.CancellationToken)
+            .ReturnsForAnyArgs(Result.Fail(error.CausedBy(exception)));
+
+        // Act
+        await InvokeAsync(new ClientVersionValidationFilter(
+            service,
+            _httpContextProvider,
+            HttpResults.Mapper,
+            logger));
+
+        // Assert
+        AssertLogged(logger, expectedLevel, exception);
+    }
+
+    [Theory]
     [InlineData(true)]
     [InlineData(false)]
     public async Task AppAttestationFilter_WhenTokenIsChecked_ShouldContinueOnlyOnSuccess(bool isValid)
@@ -92,6 +130,11 @@ public sealed class EndpointFiltersTests
         await InvokeAsync(new AppAttestationFilter(service, _httpContextProvider, HttpResults.Mapper, logger));
 
         // Assert
+        AssertLogged(logger, expectedLevel, exception);
+    }
+
+    private static void AssertLogged(ILogger logger, LogLevel expectedLevel, Exception exception)
+    {
         var arguments = Assert.Single(
             logger.ReceivedCalls(),
             call => call.GetMethodInfo().Name == nameof(ILogger.Log)).GetArguments();

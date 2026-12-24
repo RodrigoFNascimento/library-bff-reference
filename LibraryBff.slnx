@@ -14,6 +14,7 @@
     <Project Path="tests/WebApi.Tests.Unit/WebApi.Tests.Unit.csproj" />
   </Folder>
   <Folder Name="/tools/">
+    <Project Path="tools/AppHost/AppHost.csproj" />
     <Project Path="tools/SimulatedApis/SimulatedApis.csproj" />
   </Folder>
 </Solution>

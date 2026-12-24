@@ -72,7 +72,10 @@ internal sealed class SigningCertificateProvider : IDisposable
             certificate.Dispose();
             return new Error("The signing certificate does not have an RSA private key.");
         }
-        catch (Exception exception) when (exception is CryptographicException or IOException)
+        catch (Exception exception) when (exception
+            is CryptographicException
+            or IOException
+            or UnauthorizedAccessException)
         {
             return new Error("The signing certificate could not be read.").CausedBy(exception);
         }

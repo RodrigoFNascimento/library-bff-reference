@@ -109,31 +109,98 @@ public sealed class DownstreamResilienceTests
         Assert.Equal(["cached-token", "cached-token"], handler.Requests.Select(request => request.Token));
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Send_WhenBodyStalls_ShouldTimeOutTheAttemptAndRetry(bool isTokenEndpoint)
+    {
+        // Arrange
+        var stalledContent = new StalledContent();
+        var handler = new StubHttpMessageHandler(attempt => attempt == 1
+            ? new HttpResponseMessage(HttpStatusCode.OK) { Content = stalledContent }
+            : StubHttpMessageHandler.Json(HttpStatusCode.OK, "[]"));
+        await using var provider = CreateProvider(
+            handler,
+            settings => settings.Resilience.AttemptTimeout.Timeout = TimeSpan.FromMilliseconds(100),
+            isTokenEndpoint);
+
+        // Act
+        var content = await CreateClient(provider)
+            .GetStringAsync("books", TestContext.Current.CancellationToken)
+            .WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken);
+
+        // Assert
+        Assert.Equal("[]", content);
+        Assert.Equal(2, handler.Requests.Count);
+        Assert.True(stalledContent.IsDisposed);
+    }
+
     private static StubHttpMessageHandler CreateHandler(params HttpStatusCode[] statusCodes) =>
         new(attempt => new HttpResponseMessage(statusCodes[Math.Min(attempt, statusCodes.Length) - 1]));
 
+    private static HttpClient CreateClient(ServiceProvider provider) =>
+        provider.GetRequiredService<IHttpClientFactory>().CreateClient(ApiName);
+
     private async Task<HttpResponseMessage> SendAsync(StubHttpMessageHandler handler, HttpRequestMessage request)
     {
+        await using var provider = CreateProvider(handler);
+
+        return await CreateClient(provider).SendAsync(request, TestContext.Current.CancellationToken);
+    }
+
+    private ServiceProvider CreateProvider(
+        StubHttpMessageHandler handler,
+        Action<ExternalApiSettings>? configure = null,
+        bool isTokenEndpoint = false)
+    {
         var services = new ServiceCollection();
-        services
+        var clientBuilder = services
             .AddLogging()
             .AddSingleton(_authenticationRepository)
             .Configure<ExternalApiSettings>(ApiName, settings =>
             {
                 settings.Url = "https://api.example/";
                 settings.Resilience.Retry.Delay = TimeSpan.Zero;
+                configure?.Invoke(settings);
             })
             .AddHttpClient(ApiName)
             .ConfigureExternalApi(ApiName)
-            .AddApplicationAuthentication()
-            .AddDownstreamResilience(ApiName)
             .ConfigurePrimaryHttpMessageHandler(() => handler);
 
-        await using var provider = services.BuildServiceProvider();
+        if (isTokenEndpoint)
+            clientBuilder.AddTokenEndpointResilience(ApiName);
+        else
+            clientBuilder.AddApplicationAuthentication().AddDownstreamResilience(ApiName);
 
-        return await provider
-            .GetRequiredService<IHttpClientFactory>()
-            .CreateClient(ApiName)
-            .SendAsync(request, TestContext.Current.CancellationToken);
+        return services.BuildServiceProvider();
+    }
+
+    /// <summary>
+    /// Simulates a body that never ends.
+    /// </summary>
+    private sealed class StalledContent : HttpContent
+    {
+        public bool IsDisposed { get; private set; }
+
+        protected override Task SerializeToStreamAsync(Stream stream, TransportContext? context) =>
+            SerializeToStreamAsync(stream, context, CancellationToken.None);
+
+        protected override Task SerializeToStreamAsync(
+            Stream stream,
+            TransportContext? context,
+            CancellationToken cancellationToken) =>
+            Task.Delay(Timeout.InfiniteTimeSpan, cancellationToken);
+
+        protected override bool TryComputeLength(out long length)
+        {
+            length = 0;
+            return false;
+        }
+
+        protected override void Dispose(bool disposing)
+        {
+            IsDisposed = true;
+            base.Dispose(disposing);
+        }
     }
 }

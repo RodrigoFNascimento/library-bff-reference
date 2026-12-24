@@ -14,6 +14,8 @@ When a collector is configured, the same entries are also exported through the O
 
 OpenTelemetry instruments ASP.NET Core, `HttpClient`, the runtime, and Redis. Logs, traces, and metrics are exported only when `OTEL_EXPORTER_OTLP_ENDPOINT` is set.
 
+When running with [Aspire](../README.md#run-with-aspire), this variable is set automatically and the data appears in the dashboard. The simulated APIs do not export telemetry.
+
 A span is marked as an error only on unexpected failures. An invalid PIN, for example, must not trigger alerts.
 
 ## Health

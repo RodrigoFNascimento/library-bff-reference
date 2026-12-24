@@ -29,7 +29,20 @@ dotnet run --project src/WebApi
 
 Open <http://localhost:5080/swagger> or use the ready-made requests in [`requests.http`](requests.http).
 
-To run with Redis, in containers, provide the same values in environment variables, because the containers do not read the user secrets:
+### Run with Aspire
+
+[Aspire](https://aspire.dev) starts the simulated APIs, Redis, and the BFF with a single command, and opens a dashboard with their state, logs, and traces. It requires a running container engine, such as Docker Desktop, for Redis. The BFF uses the same user secrets as above.
+
+```powershell
+dotnet tool restore
+dotnet aspire run
+```
+
+The addresses do not change: the BFF is still at <http://localhost:5080/swagger>. Stop the processes started manually before running this command, because they use the same ports.
+
+### Run with Docker Compose
+
+To run everything in containers, including Redis, provide the same values in environment variables, because the containers do not read the user secrets:
 
 ```powershell
 $env:ApplicationCredentials__Password = "<password>"
@@ -80,6 +93,7 @@ src/Application       Use cases and ports
 src/Infrastructure    Integrations, cache, tokens, and telemetry
 src/WebApi            HTTP contract
 tools/SimulatedApis   Simulated internal APIs
+tools/AppHost         Local orchestration with Aspire
 tests                 One test project per layer, plus architecture and integration
 ```
 

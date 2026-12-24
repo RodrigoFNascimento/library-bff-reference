@@ -14,6 +14,7 @@ This repository is a reference, not a framework. Copy what solves a problem in y
 | SSO | A partner needs to recognize the user | Remove the `Sso` folder and `SsoTokenIssuer` |
 | App version validation | The client is an installed app | Remove the filter |
 | Redis | There is more than one instance | Use the in-memory cache |
+| Aspire | You want to start all the pieces together and see their telemetry locally | Remove `tools/AppHost`, `aspire.config.json`, and the `aspire.cli` tool |
 
 MediatR is pinned to version 12.5.0, the last one before the change to a commercial license. Evaluate the license before updating.
 
@@ -22,7 +23,7 @@ MediatR is pinned to version 12.5.0, the last one before the change to a commerc
 1. Rename `LibraryBff.slnx` and adjust `tests/Architecture.Tests`, which uses the file to locate the root.
 2. Replace the `Domain` types and then the use cases. The compiler shows what is missing.
 3. Update the ports, the repositories, and the simulated APIs.
-4. Replace the names `library-bff` and `library-app` in the settings, in Compose, and in `CacheSettings.InstanceName`.
+4. Replace the names `library-bff` and `library-app` in the settings, in Compose, in `tools/AppHost`, and in `CacheSettings.InstanceName`.
 5. Rewrite the glossary.
 6. Update `CLAUDE.md`, which describes the context of this repository, and the examples in the repository's own skills.
 

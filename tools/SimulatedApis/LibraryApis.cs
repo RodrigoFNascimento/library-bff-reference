@@ -50,7 +50,7 @@ public static class LibraryApis
                         holdId = "hold-1",
                         title = "Treasure Island",
                         queuePosition = 0,
-                        pickupDeadline = DateOnly.FromDateTime(DateTime.Today).AddDays(3)
+                        pickupDeadline = LibraryData.Today.AddDays(3)
                     },
                     new { holdId = "hold-2", title = "Jane Eyre", queuePosition = 2 }
                 }
@@ -91,7 +91,7 @@ public static class LibraryApis
     {
         group.MapGet("/members/{id}/loans", (string id) =>
         {
-            var today = DateOnly.FromDateTime(DateTime.Today);
+            var today = LibraryData.Today;
 
             return new[]
             {

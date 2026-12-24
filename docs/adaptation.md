@@ -31,6 +31,7 @@ MediatR is pinned to version 12.5.0, the last one before the change to a commerc
 
 - Generate new secrets and store them in a vault.
 - Provide the signing certificates.
+- Set `Library:TimeZone` to the IANA identifier of your time zone, such as `America/New_York`. The application does not start without it.
 - Configure the trusted proxies and `AllowedHosts`.
 - Define how long a session lasts in your identity API. In the simulated one, sessions do not expire.
 - Decide on access token revocation and rate limiting, which are not implemented here.

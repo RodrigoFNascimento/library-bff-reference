@@ -17,6 +17,16 @@ The integration tests start the BFF in memory and the simulated APIs on a free p
 
 To test an endpoint with a feature flag disabled, use `CreateMemberClientAsync` from `LibraryBffFixture` with `disabledFeature`. It starts a separate instance of the BFF and logs in to it. Each instance generates its own signing key, so a token from the shared instance receives `401`.
 
+### Checking logs
+
+When all the integration tests run together, the console may not show every log entry of the BFF. A missing entry does not prove that nothing was logged. To investigate, run the test alone:
+
+```powershell
+dotnet test --project tests/WebApi.Tests.Integration --filter-method "*Login_WhenAppIsOutdated_ShouldReturn426"
+```
+
+To check a log entry in a test, use `LogRecorder`, as in `UnhandledExceptionTests`, instead of the console.
+
 ## Checking Redis
 
 After changing the cache, check it manually against a real Redis:

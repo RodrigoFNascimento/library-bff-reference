@@ -49,6 +49,16 @@ Groups with `RequireClientVersionValidation()` require `Client-Platform` and `Cl
 
 End the definition of an endpoint with `RequireAppAttestation()` to require the `Client-Attestation` header, as in `LoginEndpoint`. The method also adds the header and its failures to the OpenAPI document. The validation is described in [Security](security.md#app-attestation).
 
+## Adding a required header
+
+A new required header affects every client of the endpoint. Besides the validation and its tests, update:
+
+- The OpenAPI document, with an operation transformer, as in `AppAttestationOperationTransformer`.
+- `tests/WebApi.Tests.Integration/LibraryBffFixture.cs`: the headers sent by the test clients.
+- [`requests.http`](../requests.http): every request to the affected endpoints. No test fails when this file is out of date.
+- The [Run section of the README](../README.md#run), when the value must be obtained before the first request.
+- The table at the beginning of this guide.
+
 ## Feature flags
 
 To turn a whole endpoint on and off, end its definition with `WithFeatureGate(...)`, with a name from `FeatureFlags`, as in `IssueEbookPartnerTokenEndpoint`. With the flag disabled, the endpoint returns `404`; document it with `ProducesProblem`. The endpoint stays in the OpenAPI document, and requests without a token still receive `401`.

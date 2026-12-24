@@ -1,4 +1,4 @@
-# Local environment, not suitable for production. The application password comes from an environment variable.
+# Local environment, not suitable for production. The secrets come from environment variables.
 name: library-bff
 
 services:
@@ -14,6 +14,7 @@ services:
     environment:
       ASPNETCORE_ENVIRONMENT: Development
       ApplicationCredentials__Password: ${ApplicationCredentials__Password:?See the README to set the application password}
+      Sso__EbookPartner__PseudonymKey: ${Sso__EbookPartner__PseudonymKey:?See the README to set the pseudonym key}
       Cache__Provider: Redis
       Cache__ConnectionString: redis:6379,abortConnect=false
       ExternalApis__AppManagement__Url: http://simulated-apis:8080/app-management/

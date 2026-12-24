@@ -8,10 +8,11 @@ The BFF receives requests from the app, queries eight internal APIs, and returns
 
 Requirement: .NET 10 SDK or later, with the ASP.NET Core 10 runtime.
 
-Once per machine, store the password that the BFF uses to authenticate with the internal APIs. Replace `<password>` with the value of `ClientSecret` in [`LibraryData.cs`](tools/SimulatedApis/LibraryData.cs):
+Once per machine, store the development secrets. Replace `<password>` with the value of `ClientSecret` in [`LibraryData.cs`](tools/SimulatedApis/LibraryData.cs), and `<key>` with any text, which is used to generate the member pseudonyms:
 
 ```powershell
 dotnet user-secrets set "ApplicationCredentials:Password" "<password>" --project src/WebApi
+dotnet user-secrets set "Sso:EbookPartner:PseudonymKey" "<key>" --project src/WebApi
 ```
 
 In one terminal, start the simulated APIs:
@@ -28,10 +29,11 @@ dotnet run --project src/WebApi
 
 Open <http://localhost:5080/swagger> or use the ready-made requests in [`requests.http`](requests.http).
 
-To run with Redis, in containers, provide the same password in an environment variable, because the containers do not read the user secrets:
+To run with Redis, in containers, provide the same values in environment variables, because the containers do not read the user secrets:
 
 ```powershell
 $env:ApplicationCredentials__Password = "<password>"
+$env:Sso__EbookPartner__PseudonymKey = "<key>"
 docker compose up --build
 ```
 

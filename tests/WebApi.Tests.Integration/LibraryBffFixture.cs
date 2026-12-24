@@ -82,6 +82,7 @@ public sealed class LibraryBffFixture : WebApplicationFactory<LoginRequest>, IAs
         builder
             .UseEnvironment("Development")
             .UseSetting("ApplicationCredentials:Password", LibraryData.ClientSecret)
+            .UseSetting("Sso:EbookPartner:PseudonymKey", "integration-tests")
             .UseSetting("ExternalApis:Defaults:Resilience:Retry:Delay", "00:00:00.010")
             .UseSetting("ExternalApis:AppManagement:Url", $"{simulatorUrl}/app-management/")
             .UseSetting("ExternalApis:Branches:Url", $"{simulatorUrl}/branches/")

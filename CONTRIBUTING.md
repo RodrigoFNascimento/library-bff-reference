@@ -10,6 +10,12 @@ dotnet build
 dotnet test
 ```
 
+```powershell
+dotnet format --verify-no-changes
+```
+
+[Continuous integration](.github/workflows/ci.yml) runs these checks on every pull request, on Linux.
+
 Compiler warnings are treated as errors, except for NuGet vulnerability alerts, which must be evaluated when they appear.
 
 ## Conventions

@@ -1,5 +1,6 @@
-using Application.Models.Client;
 using Application.Models.Identity;
+using Application.Models.Client;
+using Application.Reasons;
 using Application.Reasons.Security;
 using Domain.Branches;
 using Domain.Checkouts;
@@ -80,7 +81,7 @@ public sealed class ApiRepositoriesTests
     }
 
     [Fact]
-    public async Task CreateCheckoutAsync_WhenSent_ShouldIncludeIdempotencyKey()
+    public async Task CreateCheckoutAsync_WhenSent_ShouldForwardIdempotencyKey()
     {
         // Arrange
         var (client, handler) = StubHttpMessageHandler.CreateClient(
@@ -89,13 +90,31 @@ public sealed class ApiRepositoriesTests
 
         // Act
         var result = await new CirculationApiRepository(client)
-            .CreateCheckoutAsync("1001", "book", TestContext.Current.CancellationToken);
+            .CreateCheckoutAsync("1001", "book", "key-1", TestContext.Current.CancellationToken);
 
         // Assert
         Assert.Equal(new Checkout("checkout-1", CheckoutStatus.Approved), result.Value);
         var request = Assert.Single(handler.Requests);
-        Assert.True(request.HasIdempotencyKey);
+        Assert.Equal("key-1", request.IdempotencyKey);
         Assert.Equal("""{"bookId":"book"}""", request.Body);
+    }
+
+    [Theory]
+    [InlineData(HttpStatusCode.Conflict, "You have reached the limit of simultaneous loans.")]
+    [InlineData(HttpStatusCode.UnprocessableEntity, "This request was already used to check out another book.")]
+    public async Task CreateCheckoutAsync_WhenRefused_ShouldExplainTheReason(
+        HttpStatusCode statusCode,
+        string expectedMessage)
+    {
+        // Arrange
+        var (client, _) = StubHttpMessageHandler.CreateClient(statusCode);
+
+        // Act
+        var result = await new CirculationApiRepository(client)
+            .CreateCheckoutAsync("1001", "book", "key-1", TestContext.Current.CancellationToken);
+
+        // Assert
+        Assert.Equal(expectedMessage, Assert.IsType<BusinessError>(Assert.Single(result.Errors)).Message);
     }
 
     [Fact]
@@ -219,7 +238,7 @@ public sealed class ApiRepositoriesTests
         Assert.Equal(HttpMethod.Post, request.Method);
         Assert.EndsWith("/members/sessions/refresh", request.Uri);
         Assert.Equal("""{"refreshToken":"first"}""", request.Body);
-        Assert.False(request.HasIdempotencyKey);
+        Assert.Null(request.IdempotencyKey);
     }
 
     [Fact]

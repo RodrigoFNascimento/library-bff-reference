@@ -19,4 +19,9 @@ public static class HttpHeaderNames
     /// Identifies the client app version.
     /// </summary>
     public const string ClientVersion = "Client-Version";
+
+    /// <summary>
+    /// Identifies an operation that must take effect only once, even when the request is repeated.
+    /// </summary>
+    public const string IdempotencyKey = "Idempotency-Key";
 }

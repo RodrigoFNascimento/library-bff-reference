@@ -83,7 +83,7 @@ public sealed class LibraryData
     /// <summary>
     /// Checkouts already created, by idempotency key.
     /// </summary>
-    public ConcurrentDictionary<string, string> CheckoutsByIdempotencyKey { get; } = new();
+    public Dictionary<(string MemberId, string Key), string> CheckoutsByIdempotencyKey { get; } = [];
 
     /// <summary>
     /// Books available for loan.

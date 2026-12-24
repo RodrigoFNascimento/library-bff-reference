@@ -4,7 +4,6 @@ using Application.UseCases.Checkouts.ConfirmCheckout;
 using Application.UseCases.Checkouts.CreateCheckout;
 using Application.UseCases.Checkouts.GetCheckout;
 using Domain.Checkouts;
-using Domain.Loans;
 using FluentResults;
 using NSubstitute;
 
@@ -15,13 +14,10 @@ public sealed class CheckoutHandlersTests
     private readonly ICirculationRepository _circulationRepository = Substitute.For<ICirculationRepository>();
 
     [Fact]
-    public async Task HandleCreate_WhenLimitIsAvailable_ShouldCreateCheckout()
+    public async Task HandleCreate_WhenAccepted_ShouldReturnCheckout()
     {
         // Arrange
-        ConfigureLimit(new LoanLimit(5, 4));
-        _circulationRepository
-            .CreateCheckoutAsync(TestData.MemberId, "book", Arg.Any<CancellationToken>())
-            .Returns(Result.Ok(new Checkout("checkout-1", CheckoutStatus.PinRequired)));
+        ConfigureCreation(new Checkout("checkout-1", CheckoutStatus.PinRequired));
 
         // Act
         var result = await CreateAsync();
@@ -31,18 +27,16 @@ public sealed class CheckoutHandlersTests
     }
 
     [Fact]
-    public async Task HandleCreate_WhenLimitIsReached_ShouldNotCreateCheckout()
+    public async Task HandleCreate_WhenRefused_ShouldReturnTheReason()
     {
         // Arrange
-        ConfigureLimit(new LoanLimit(5, 5));
+        ConfigureCreation(new BusinessError("limit"));
 
         // Act
         var result = await CreateAsync();
 
         // Assert
-        Assert.IsType<BusinessError>(Assert.Single(result.Errors));
-        await _circulationRepository.DidNotReceiveWithAnyArgs()
-            .CreateCheckoutAsync(default!, default!, TestContext.Current.CancellationToken);
+        Assert.Equal("limit", Assert.IsType<BusinessError>(Assert.Single(result.Errors)).Message);
     }
 
     [Fact]
@@ -91,10 +85,10 @@ public sealed class CheckoutHandlersTests
             .ConfirmCheckoutAsync(default!, default!, TestContext.Current.CancellationToken);
     }
 
-    private void ConfigureLimit(LoanLimit limit) =>
+    private void ConfigureCreation(Result<Checkout> result) =>
         _circulationRepository
-            .GetLoanLimitAsync(TestData.MemberId, Arg.Any<CancellationToken>())
-            .Returns(Result.Ok(limit));
+            .CreateCheckoutAsync(TestData.MemberId, "book", "key-1", Arg.Any<CancellationToken>())
+            .Returns(result);
 
     private void ConfigureCheckout(CheckoutStatus status) =>
         _circulationRepository
@@ -103,7 +97,7 @@ public sealed class CheckoutHandlersTests
 
     private Task<Result<CreateCheckoutResponse>> CreateAsync() =>
         new CreateCheckoutHandler(_circulationRepository).Handle(
-            new CreateCheckoutRequest(TestData.MemberId, "book"),
+            new CreateCheckoutRequest(TestData.MemberId, "book", "key-1"),
             TestContext.Current.CancellationToken);
 
     private Task<Result> ConfirmAsync() =>

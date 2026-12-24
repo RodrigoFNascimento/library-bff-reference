@@ -39,6 +39,7 @@ Content-Type: application/json
 GET {{bff}}/.well-known/jwks.json
 
 ### Home screen of the physical collection
+# @name home
 GET {{bff}}/v1/home/physical
 Authorization: Bearer {{login.response.body.$.access_token}}
 
@@ -50,12 +51,13 @@ Authorization: Bearer {{login.response.body.$.access_token}}
 GET {{bff}}/v1/branches/downtown/opening-hours
 Authorization: Bearer {{login.response.body.$.access_token}}
 
-### Request a book that requires a PIN
+### Request a book that requires a PIN. The key is new each time; the app repeats it only when retrying
 # @name checkout
 POST {{bff}}/v1/loans/checkouts
 Authorization: Bearer {{login.response.body.$.access_token}}
 Client-Platform: Android
 Client-Version: 2.1.0
+Idempotency-Key: {{$guid}}
 Content-Type: application/json
 
 { "bookId": "rare-book" }
@@ -75,14 +77,14 @@ Content-Type: application/json
 
 { "pin": "1234" }
 
-### Renew a loan
+### Renew a loan. Run "Home screen of the physical collection" first: loans[1] is loan-1 until it is renewed
 POST {{bff}}/v1/loans/loan-1/renewal
 Authorization: Bearer {{login.response.body.$.access_token}}
 Client-Platform: Android
 Client-Version: 2.1.0
 Content-Type: application/json
 
-{ "pin": "1234" }
+{ "pin": "1234", "currentDueDate": "{{home.response.body.$.loans[1].dueDate}}" }
 
 ### Issue the SSO token
 POST {{bff}}/v1/sso/ebook-partner/token

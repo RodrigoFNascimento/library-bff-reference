@@ -25,3 +25,4 @@ Do not record routine fixes, local refactorings, or easily reversible choices.
 - [2. Native login with asymmetrically signed tokens](0002-native-login-with-asymmetric-tokens.md)
 - [3. Refresh tokens owned by the identity API](0003-refresh-tokens-owned-by-the-identity-api.md)
 - [4. App attestation at login and refresh](0004-app-attestation-at-login-and-refresh.md)
+- [5. Safe retries of checkouts and renewals](0005-safe-retries-of-checkouts-and-renewals.md)

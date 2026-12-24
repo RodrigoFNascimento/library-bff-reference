@@ -28,7 +28,7 @@ The pipeline, from the outermost to the innermost layer:
 | Attempt timeout | 5 s | Includes reading the body |
 | New token after `401` | 1 time | |
 
-Only idempotent methods are retried. A `POST` is retried only with the `Idempotency-Key` header, as checkout creation does. Without it, a retry could record two loans. Token issuance is the exception, because it does not change business data.
+Only idempotent methods are retried. A `POST` is retried only with the `Idempotency-Key` header, as checkout creation does. The key comes from the app, so it also covers a request that the app repeats ([ADR 5](adr/0005-safe-retries-of-checkouts-and-renewals.md)). Without it, a retry could record two loans. Token issuance is the exception, because it does not change business data.
 
 Session renewal must never receive that header: retrying it would send a refresh token that was already used, and the identity API would revoke the session.
 

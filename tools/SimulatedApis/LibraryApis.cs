@@ -169,18 +169,33 @@ public static class LibraryApis
             if (!data.Books.TryGetValue(request.BookId, out var book))
                 return Results.NotFound();
 
-            var checkoutId = Guid.NewGuid().ToString();
-            var registeredId = data.CheckoutsByIdempotencyKey.GetOrAdd(idempotencyKey, checkoutId);
-
-            if (registeredId == checkoutId)
+            // Simultaneous requests must neither repeat a checkout nor exceed the limit.
+            lock (data.CheckoutsByIdempotencyKey)
             {
+                // Each member has their own keys, so that no one receives the checkout of another member.
+                if (data.CheckoutsByIdempotencyKey.TryGetValue((id, idempotencyKey), out var existingId))
+                {
+                    var existing = data.Checkouts[existingId];
+
+                    return existing.BookId == request.BookId
+                        ? Results.Ok(new { checkoutId = existingId, status = existing.Status })
+                        : Results.Problem(
+                            "The key was used for another book.",
+                            statusCode: StatusCodes.Status422UnprocessableEntity);
+                }
+
+                if (data.Loans.Values.Count(loan => loan.MemberId == id) >= LibraryData.MaximumLoans)
+                    return Results.Problem("Loan limit reached.", statusCode: StatusCodes.Status409Conflict);
+
+                var checkoutId = Guid.NewGuid().ToString();
+                data.CheckoutsByIdempotencyKey[(id, idempotencyKey)] = checkoutId;
                 data.Checkouts[checkoutId] = new(id, request.BookId, book.CheckoutStatus);
 
                 if (book.CheckoutStatus == "approved")
                     data.AddLoan(id, request.BookId);
-            }
 
-            return Results.Ok(new { checkoutId = registeredId, status = book.CheckoutStatus });
+                return Results.Ok(new { checkoutId, status = book.CheckoutStatus });
+            }
         });
 
         group.MapGet("/members/{id}/checkouts/{checkoutId}", (string id, string checkoutId, LibraryData data) =>

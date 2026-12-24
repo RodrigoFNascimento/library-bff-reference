@@ -40,7 +40,7 @@ internal sealed class StubHttpMessageHandler : HttpMessageHandler
             request.Method,
             request.RequestUri!.AbsoluteUri,
             request.Headers.Authorization?.Parameter,
-            request.Headers.Contains("Idempotency-Key"),
+            request.Headers.TryGetValues("Idempotency-Key", out var keys) ? Assert.Single(keys) : null,
             body,
             request.IsHealthCheck()));
 
@@ -55,6 +55,6 @@ internal sealed record RecordedRequest(
     HttpMethod Method,
     string Uri,
     string? Token,
-    bool HasIdempotencyKey,
+    string? IdempotencyKey,
     string? Body,
     bool IsHealthCheck);

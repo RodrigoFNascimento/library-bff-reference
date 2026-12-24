@@ -32,6 +32,13 @@ internal sealed class RenewLoanHandler : IRequestHandler<RenewLoanRequest, Resul
         if (loan is null)
             return new ContentNotFoundError("The loan was not found.");
 
+        // The app repeats the request when it does not receive the response of a renewal that succeeded.
+        if (loan.WasRenewedFrom(request.CurrentDueDate))
+            return new RenewLoanResponse(loan.DueDate, loan.RemainingRenewals);
+
+        if (loan.DueDate != request.CurrentDueDate)
+            return new BusinessError("The due date of this loan has changed. Check it before renewing.");
+
         var refusal = loan.GetRenewalRefusal(_timeProvider.GetToday());
 
         if (refusal is not null)
@@ -50,7 +57,7 @@ internal sealed class RenewLoanHandler : IRequestHandler<RenewLoanRequest, Resul
 
         return new RenewLoanResponse(
             newDueDate,
-            Loan.MaximumRenewals - loan.RenewalCount - 1);
+            loan.RemainingRenewals - 1);
     }
 
     private static string DescribeRefusal(RenewalRefusal refusal) => refusal switch

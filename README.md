@@ -48,6 +48,8 @@ The addresses do not change: the BFF is still at <http://localhost:5080/swagger>
 
 When updating Aspire, change the `Aspire.Hosting.*` packages in [`AppHost.csproj`](tools/AppHost/AppHost.csproj) and `aspire.cli` in [`dotnet-tools.json`](dotnet-tools.json) to the same version.
 
+`AppHost` is in `tools/` because it is only used for local development: nothing in `src/` depends on it, and it is not deployed. There is no `ServiceDefaults` project, common in Aspire templates, because the BFF is the only real service and already configures its own telemetry, health checks, and resilience. Consider one if a second service needs the same setup.
+
 ### Run with Docker Compose
 
 To run everything in containers, including Redis, provide the same values in environment variables, because the containers do not read the user secrets:

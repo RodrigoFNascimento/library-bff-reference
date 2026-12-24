@@ -67,6 +67,32 @@ public sealed class TokenIssuersTests
     }
 
     [Fact]
+    public void CheckHealth_WhenAccessToCertificateIsDenied_ShouldFail()
+    {
+        // Arrange
+        // Opening a directory as a file is denied on every operating system, regardless of the user.
+        var directory = Directory.CreateTempSubdirectory();
+        var certificatePath = directory.CreateSubdirectory("certificate.pem").FullName;
+        var options = CreateSsoOptions(new CertificateSettings { FilePath = certificatePath });
+        using var certificateProvider = new SigningCertificateProvider(
+            options.Value.SigningCertificate,
+            _timeProvider);
+
+        try
+        {
+            // Act
+            var result = CreateSsoIssuer(certificateProvider, options).CheckHealth();
+
+            // Assert
+            Assert.True(result.IsFailed);
+        }
+        finally
+        {
+            directory.Delete(recursive: true);
+        }
+    }
+
+    [Fact]
     public void CheckHealth_WhenCertificateExpires_ShouldFail()
     {
         // Arrange

@@ -238,6 +238,30 @@ public sealed class EndpointsTests
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
     }
 
+    [Theory]
+    [InlineData("post", "/v1/authentication/login")]
+    [InlineData("post", "/v1/authentication/refresh")]
+    [InlineData("post", "/v1/authentication/logout")]
+    [InlineData("post", "/v1/loans/checkouts")]
+    [InlineData("get", "/v1/loans/checkouts/{checkoutId}")]
+    [InlineData("post", "/v1/loans/checkouts/{checkoutId}/confirmation")]
+    [InlineData("post", "/v1/loans/{loanId}/renewal")]
+    public async Task OpenApi_WhenEndpointValidatesAppVersion_ShouldDocumentItsFailures(string method, string path)
+    {
+        // Act
+        var document = await ReadAsync(await _fixture.CreateClient().GetAsync("/openapi/v1.json", CancellationToken));
+
+        // Assert
+        var responses = document
+            .GetProperty("paths")
+            .GetProperty(path)
+            .GetProperty(method)
+            .GetProperty("responses");
+        Assert.All(
+            ["400", "422", "426"],
+            status => Assert.True(responses.TryGetProperty(status, out _), $"{status} is not documented."));
+    }
+
     private static async Task<JsonElement> ReadAsync(HttpResponseMessage response) =>
         await response.Content.ReadFromJsonAsync<JsonElement>(CancellationToken);
 

@@ -43,7 +43,7 @@ Rules that depend on data, such as the loan limit, belong to the use case.
 
 ## App version
 
-Groups with `RequireClientVersionValidation()` require `Client-Platform` and `Client-Version`. Old versions receive `426` and the `Minimum-Version` header.
+Groups with `RequireClientVersionValidation()` require `Client-Platform` and `Client-Version`. Missing or invalid headers receive `400`, unsupported platforms receive `422`, and old versions receive `426` and the `Minimum-Version` header. The method also adds these responses to the OpenAPI document.
 
 ## Feature flags
 

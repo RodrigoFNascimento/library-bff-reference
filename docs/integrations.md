@@ -32,12 +32,15 @@ Only idempotent methods are retried. A `POST` is retried only with the `Idempote
 
 Session renewal must never receive that header: retrying it would send a refresh token that was already used, and the identity API would revoke the session.
 
+Health checks use a separate circuit breaker and are not retried. If they shared the circuit of the business operations, a failing health route would block an API that still works.
+
 ## Cache
 
 | Data | Location | Duration |
 | --- | --- | --- |
 | Application token | Distributed cache | Token lifetime minus 10 s |
 | Branch opening hours | Distributed cache | 10 min |
+| Health of each downstream API | Memory of the instance | 5 s |
 
 In development, `Cache:Provider` is `Memory`. With more than one instance, use `Redis`. If Redis becomes unavailable, the operations that depend on the cache fail.
 

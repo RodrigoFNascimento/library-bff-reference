@@ -48,13 +48,15 @@ internal static class HttpClientBuilderExtensions
     /// <remarks>
     /// From the outermost to the innermost layer: total timeout, circuit breaker, retry of transient
     /// failures, attempt timeout, and retry with a new token. The timeouts include reading the body.
+    /// Health checks use a separate instance of the pipeline, so their failures do not open the circuit
+    /// of the business operations.
     /// </remarks>
     /// <param name="builder">HTTP client builder.</param>
     /// <param name="name">API name in <see cref="ExternalApiSettings"/>.</param>
     /// <returns>The HTTP client builder.</returns>
     public static IHttpClientBuilder AddDownstreamResilience(this IHttpClientBuilder builder, string name)
     {
-        builder.AddResilienceHandler($"{name}-pipeline", (pipeline, context) =>
+        var pipelineBuilder = builder.AddResilienceHandler($"{name}-pipeline", (pipeline, context) =>
         {
             context.EnableReloads<ExternalApiSettings>(name);
             var settings = context.GetOptions<ExternalApiSettings>(name);
@@ -77,6 +79,9 @@ internal static class HttpClientBuilderExtensions
                 .AddTimeout(resilience.AttemptTimeout)
                 .AddRetry(CreateAuthenticationRetry(context.ServiceProvider));
         });
+
+        pipelineBuilder.SelectPipelineBy(static _ => static request =>
+            request.IsHealthCheck() ? "health-check" : "business");
 
         return builder.AddResponseBuffering();
     }

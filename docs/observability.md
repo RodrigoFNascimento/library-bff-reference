@@ -26,3 +26,5 @@ A span is marked as an error only on unexpected failures. An invalid PIN, for ex
 | `/health` | Cache, certificates, app attestation keys, and downstream APIs | Take the instance out of load balancing |
 
 An unavailable downstream API or attestation provider results in `Degraded`, which still responds with `200`: the other screens keep working. Only the cache makes the application `Unhealthy`.
+
+The result of each downstream API is reused for 5 seconds, so a change in its availability may take that long to appear in `/health`.

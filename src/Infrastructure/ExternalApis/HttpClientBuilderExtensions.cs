@@ -47,7 +47,7 @@ internal static class HttpClientBuilderExtensions
     /// </summary>
     /// <remarks>
     /// From the outermost to the innermost layer: total timeout, circuit breaker, retry of transient
-    /// failures, attempt timeout, and retry with a new token.
+    /// failures, attempt timeout, and retry with a new token. The timeouts include reading the body.
     /// </remarks>
     /// <param name="builder">HTTP client builder.</param>
     /// <param name="name">API name in <see cref="ExternalApiSettings"/>.</param>
@@ -78,7 +78,7 @@ internal static class HttpClientBuilderExtensions
                 .AddRetry(CreateAuthenticationRetry(context.ServiceProvider));
         });
 
-        return builder;
+        return builder.AddResponseBuffering();
     }
 
     /// <summary>
@@ -112,8 +112,12 @@ internal static class HttpClientBuilderExtensions
                 .AddTimeout(resilience.AttemptTimeout);
         });
 
-        return builder;
+        return builder.AddResponseBuffering();
     }
+
+    // Must be added after the resilience handler, to run inside its timeouts.
+    private static IHttpClientBuilder AddResponseBuffering(this IHttpClientBuilder builder) =>
+        builder.AddHttpMessageHandler(static () => new ResponseBufferingHandler());
 
     private static HttpRetryStrategyOptions CreateAuthenticationRetry(IServiceProvider serviceProvider) =>
         new()

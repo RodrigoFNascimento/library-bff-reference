@@ -22,10 +22,10 @@ The pipeline, from the outermost to the innermost layer:
 
 | Strategy | Default | Note |
 | --- | --- | --- |
-| Total timeout | 15 s | Includes all attempts |
+| Total timeout | 15 s | Includes all attempts and reading the body |
 | Circuit breaker | 50% failures in 60 s, minimum of 10 calls | Opens for 30 s |
 | Retry | 2 times, starting at 500 ms | Exponential and with jitter |
-| Attempt timeout | 5 s | |
+| Attempt timeout | 5 s | Includes reading the body |
 | New token after `401` | 1 time | |
 
 Only idempotent methods are retried. A `POST` is retried only with the `Idempotency-Key` header, as checkout creation does. Without it, a retry could record two loans. Token issuance is the exception, because it does not change business data.

@@ -15,6 +15,7 @@ services:
       ASPNETCORE_ENVIRONMENT: Development
       ApplicationCredentials__Password: ${ApplicationCredentials__Password:?See the README to set the application password}
       Sso__EbookPartner__PseudonymKey: ${Sso__EbookPartner__PseudonymKey:?See the README to set the pseudonym key}
+      AppAttestation__JwksUrl: http://simulated-apis:8080/app-attestation/jwks
       Cache__Provider: Redis
       Cache__ConnectionString: redis:6379,abortConnect=false
       ExternalApis__AppManagement__Url: http://simulated-apis:8080/app-management/

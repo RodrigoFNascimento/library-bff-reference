@@ -1,6 +1,7 @@
 using Application.Providers;
 using Application.Repositories;
 using Application.Services.AccessTokenIssuer;
+using Application.Services.AppAttestation;
 using Application.Services.Cryptography;
 using Application.Services.PinValidation;
 using Application.Services.SigningKeys;
@@ -28,6 +29,8 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
 using Microsoft.FeatureManagement;
+using Microsoft.IdentityModel.Protocols;
+using Microsoft.IdentityModel.Protocols.OpenIdConnect;
 using Microsoft.IdentityModel.Tokens;
 using OpenTelemetry;
 using OpenTelemetry.Metrics;
@@ -58,6 +61,7 @@ public static class DependencyInjection
         services
             .AddTime(configuration)
             .AddAuth(configuration)
+            .AddAppAttestation(configuration, builder.Environment)
             .AddCache(configuration)
             .AddTelemetry(configuration)
             .AddSso(configuration);
@@ -148,6 +152,46 @@ public static class DependencyInjection
             .AddAuthorization()
             .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             .AddJwtBearer();
+
+        return services;
+    }
+
+    private static IServiceCollection AddAppAttestation(
+        this IServiceCollection services,
+        IConfiguration configuration,
+        IHostEnvironment environment)
+    {
+        services
+            .AddOptionsWithValidateOnStart<AppAttestationSettings>()
+            .Bind(configuration.GetRequiredSection(AppAttestationSettings.SectionName))
+            .ValidateDataAnnotations();
+
+        // The key manager below keeps its client, so the connections are renewed instead of the handler.
+        services
+            .AddHttpClient(AppAttestationSettings.SectionName, client => client.Timeout = TimeSpan.FromSeconds(5))
+            .UseSocketsHttpHandler((handler, _) => handler.PooledConnectionLifetime = TimeSpan.FromMinutes(5))
+            .SetHandlerLifetime(Timeout.InfiniteTimeSpan);
+
+        // Keeps the provider keys in memory. A token with an unknown key is rejected, but makes the keys be
+        // downloaded again in the background, at most once every five minutes.
+        services.AddKeyedSingleton<BaseConfigurationManager>(
+            AppAttestationSettings.SectionName,
+            (serviceProvider, _) => new ConfigurationManager<OpenIdConnectConfiguration>(
+                serviceProvider.GetRequiredService<IOptions<AppAttestationSettings>>().Value.JwksUrl,
+                new AppAttestationKeysRetriever(),
+                new HttpDocumentRetriever(
+                    serviceProvider
+                        .GetRequiredService<IHttpClientFactory>()
+                        .CreateClient(AppAttestationSettings.SectionName))
+                {
+                    // Whoever changes the keys in transit can forge tokens.
+                    RequireHttps = !environment.IsDevelopment()
+                }));
+
+        services
+            .AddSingleton<IAppAttestationService, AppAttestationService>()
+            .AddHealthChecks()
+            .AddCheck<AppAttestationHealthCheck>("App attestation", tags: [ReadyHealthCheckTag]);
 
         return services;
     }

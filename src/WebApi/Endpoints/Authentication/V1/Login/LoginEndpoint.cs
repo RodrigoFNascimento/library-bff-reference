@@ -1,3 +1,5 @@
+using WebApi.Extensions;
+
 namespace WebApi.Endpoints.Authentication.V1.Login;
 
 /// <summary>
@@ -15,7 +17,8 @@ internal sealed class LoginEndpoint : IEndpointDefinition
             .Produces<LoginResponse>()
             .ProducesValidationProblem()
             .ProducesProblem(StatusCodes.Status401Unauthorized)
-            .ProducesProblem(StatusCodes.Status429TooManyRequests);
+            .ProducesProblem(StatusCodes.Status429TooManyRequests)
+            .RequireAppAttestation();
 
         return app;
     }

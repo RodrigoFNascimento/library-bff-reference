@@ -5,7 +5,7 @@ Operations that can fail return `Result` or `Result<T>`, from FluentResults. The
 | Error | Status | Use |
 | --- | :---: | --- |
 | `ValidationError` | 400 | Invalid data or headers |
-| `SecurityError` | 401, 422, or 429 | Credentials, PIN, or blocking |
+| `SecurityError` | 401, 403, 422, or 429 | Credentials, app attestation, PIN, or blocking |
 | `ContentNotFoundError` | 404 | Resource that does not exist or belongs to another member |
 | `BusinessError` | 422 | Business rule not met |
 | `ClientUpgradeRequiredError` | 426 | Outdated app |

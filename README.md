@@ -29,6 +29,12 @@ dotnet run --project src/WebApi
 
 Open <http://localhost:5080/swagger> or use the ready-made requests in [`requests.http`](requests.http).
 
+The login requires an [app attestation](docs/security.md#app-attestation) token. In `requests.http`, run "Get an app attestation token" first. In Swagger, get one from the simulated provider and paste the `token` value in the `Client-Attestation` header:
+
+```powershell
+Invoke-RestMethod http://localhost:5090/app-attestation/token -Method Post -ContentType "application/json" -Body '{"appId":"library-app-android"}'
+```
+
 ### Run with Aspire
 
 [Aspire](https://aspire.dev) starts the simulated APIs, Redis, and the BFF with a single command, and opens a dashboard with their state, logs, and traces. It requires a running container engine, such as Docker Desktop, for Redis. The BFF uses the same user secrets as above.
@@ -77,7 +83,7 @@ The only registered branch is `downtown`.
 | Endpoints, validation, filters, and OpenAPI | [Endpoints](docs/endpoints.md) |
 | Expected failures without exceptions | [Error handling](docs/errors.md) |
 | HTTP integration, authentication, and resilience | [Integrations](docs/integrations.md) |
-| Login, session renewal, signed JWT, SSO, and PIN | [Security](docs/security.md) |
+| Login, session renewal, app attestation, signed JWT, SSO, and PIN | [Security](docs/security.md) |
 | Masked logs, traces, and health checks | [Observability](docs/observability.md) |
 | Unit, architecture, and integration tests | [Testing](docs/testing.md) |
 

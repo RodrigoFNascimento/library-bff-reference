@@ -6,6 +6,11 @@ namespace Infrastructure.Services;
 public static class FeatureFlags
 {
     /// <summary>
+    /// Requires proof that the request comes from the genuine app in operations that start or renew a session.
+    /// </summary>
+    public const string AppAttestation = "AppAttestation";
+
+    /// <summary>
     /// Allows issuing SSO tokens for the e-book partner platform.
     /// </summary>
     public const string EbookPartnerSso = "EbookPartnerSso";

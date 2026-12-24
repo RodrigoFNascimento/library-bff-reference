@@ -6,6 +6,24 @@ The app has its own login screen. It sends the username and password to `POST /v
 
 This login is meant only for the library's own app and does not follow OAuth 2.1. The reasons are in [ADR 2](adr/0002-native-login-with-asymmetric-tokens.md).
 
+## App attestation
+
+The login and the session renewal require the `Client-Attestation` header, with a token in which an attestation provider confirms that the request comes from the genuine app. The app gets the token from the provider, not from the BFF. The reasons are in [ADR 4](adr/0004-app-attestation-at-login-and-refresh.md).
+
+The provider is simulated in `tools/SimulatedApis` and **issues a token to anyone**: it demonstrates the validation, but does not protect anything. `Client-Platform`, `Client-Version`, and `User-Agent` do not identify the app either, because any client can send them.
+
+The BFF checks the signature, algorithm, type, issuer, audience, lifetime, and whether the `sub` claim is one of the apps in `AppAttestation:AppIds`.
+
+| Situation | Response |
+| --- | --- |
+| Missing header | `400` |
+| Invalid token, or token of another app | `403` with the code `security.invalid_app_attestation` |
+| Provider keys unavailable, with none in memory | `500` |
+
+On `403`, the app must get a new attestation token and repeat the request once. The refresh token was not used and remains valid.
+
+The keys come from `AppAttestation:JwksUrl`, which must use HTTPS outside development, and stay in memory. A token signed with an unknown key is rejected, but makes the BFF download the keys again in the background, at most once every five minutes. The provider must therefore publish a new key before using it.
+
 ## Access token
 
 The member's token is a JWT signed with RS256, in the format of RFC 9068 (`at+jwt`). It is not encrypted: do not add personal data to it. Issuer, audience, type, lifetime, and algorithm are checked on each request.
@@ -52,11 +70,12 @@ In development, `UseEphemeral` creates an in-memory certificate on each run. In 
 
 | Flag | Effect when disabled |
 | --- | --- |
+| `AppAttestation` | The login and the session renewal accept requests from any client |
 | `EbookPartnerSso` | `POST /v1/sso/ebook-partner/token` returns `404` to authenticated members |
 | `PinValidation` | The PIN is not checked |
 | `TelemetryEnrichment` | App and session data is not added to spans |
 
-`PinValidation` is a security control. Disable it only in test environments.
+`AppAttestation` and `PinValidation` are security controls. Disable them only in test environments.
 
 `EbookPartnerSso` makes it possible to interrupt the integration, for example during an incident at the partner. Tokens already issued remain valid until they expire, and the `Sso:EbookPartner` settings are still required.
 

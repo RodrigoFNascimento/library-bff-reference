@@ -43,6 +43,7 @@ internal abstract class DownstreamApiRepository : IHealthCheckable
     public async Task<Result> CheckHealthAsync(CancellationToken cancellationToken)
     {
         using var request = new HttpRequestMessage(HttpMethod.Get, HttpRequestMessageExtensions.HealthPath);
+        request.MarkAsHealthCheck();
 
         return await SendAsync(request, cancellationToken);
     }

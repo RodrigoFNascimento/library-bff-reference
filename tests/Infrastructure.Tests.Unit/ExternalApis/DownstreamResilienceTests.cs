@@ -86,12 +86,27 @@ public sealed class DownstreamResilienceTests
     {
         // Arrange
         var handler = CreateHandler(HttpStatusCode.ServiceUnavailable, HttpStatusCode.OK);
+        var request = new HttpRequestMessage(HttpMethod.Get, "health");
+        request.MarkAsHealthCheck();
 
         // Act
-        await SendAsync(handler, new HttpRequestMessage(HttpMethod.Get, "health"));
+        await SendAsync(handler, request);
 
         // Assert
         Assert.Null(Assert.Single(handler.Requests).Token);
+    }
+
+    [Fact]
+    public async Task Send_WhenOnlyThePathMatchesTheHealthCheck_ShouldAuthenticateAndRetry()
+    {
+        // Arrange
+        var handler = CreateHandler(HttpStatusCode.ServiceUnavailable, HttpStatusCode.OK);
+
+        // Act
+        await SendAsync(handler, new HttpRequestMessage(HttpMethod.Get, "checkouts/health"));
+
+        // Assert
+        Assert.Equal(["cached-token", "cached-token"], handler.Requests.Select(request => request.Token));
     }
 
     private static StubHttpMessageHandler CreateHandler(params HttpStatusCode[] statusCodes) =>

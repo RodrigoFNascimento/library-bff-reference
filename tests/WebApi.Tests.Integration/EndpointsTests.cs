@@ -167,6 +167,19 @@ public sealed class EndpointsTests
     }
 
     [Fact]
+    public async Task GetCheckout_WhenIdentifierIsTheHealthPath_ShouldReturn404()
+    {
+        // Arrange
+        var client = await _fixture.CreateMemberClientAsync("ana");
+
+        // Act
+        var response = await client.GetAsync("/v1/loans/checkouts/health", CancellationToken);
+
+        // Assert
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+    }
+
+    [Fact]
     public async Task RenewLoan_WhenAllowed_ShouldReturnNewDueDate()
     {
         // Arrange

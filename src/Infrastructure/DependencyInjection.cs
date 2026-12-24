@@ -178,16 +178,26 @@ public static class DependencyInjection
 
     private static IServiceCollection AddTelemetry(this IServiceCollection services, IConfiguration configuration)
     {
-        services.AddSerilog(logger => logger
-            .ReadFrom.Configuration(configuration)
-            .Enrich.FromLogContext()
-            .Enrich.WithSensitiveDataMasking(options =>
-            {
-                options.MaskingOperators = [];
+        // Without a configured collector, nothing is exported.
+        var exportsTelemetry = !string.IsNullOrWhiteSpace(configuration["OTEL_EXPORTER_OTLP_ENDPOINT"]);
 
-                foreach (var property in configuration.GetSection("SensitiveLogProperties").Get<string[]>() ?? [])
-                    options.MaskProperties.Add(MaskProperty.WithDefaults(property));
-            }));
+        services.AddSerilog(logger =>
+        {
+            logger
+                .ReadFrom.Configuration(configuration)
+                .Enrich.FromLogContext()
+                .Enrich.WithSensitiveDataMasking(options =>
+                {
+                    options.MaskingOperators = [];
+
+                    foreach (var property in configuration.GetSection("SensitiveLogProperties").Get<string[]>() ?? [])
+                        options.MaskProperties.Add(MaskProperty.WithDefaults(property));
+                });
+
+            // The sink reads the address, protocol, and headers from the OTEL_* environment variables.
+            if (exportsTelemetry)
+                logger.WriteTo.OpenTelemetry();
+        });
 
         var telemetryBuilder = services.AddOpenTelemetry()
             .WithTracing(tracing => tracing
@@ -198,8 +208,7 @@ public static class DependencyInjection
                 .AddHttpClientInstrumentation()
                 .AddRuntimeInstrumentation());
 
-        // Without a configured collector, nothing is exported.
-        if (!string.IsNullOrWhiteSpace(configuration["OTEL_EXPORTER_OTLP_ENDPOINT"]))
+        if (exportsTelemetry)
             telemetryBuilder.UseOtlpExporter();
 
         return services;

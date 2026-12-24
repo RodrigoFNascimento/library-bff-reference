@@ -1,3 +1,4 @@
+using Infrastructure.Services;
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
@@ -192,6 +193,21 @@ public sealed class EndpointsTests
 
         // Assert
         Assert.Equal(3, (await ReadAsync(response)).GetProperty("access_token").GetString()!.Split('.').Length);
+    }
+
+    [Fact]
+    public async Task IssueSsoToken_WhenFeatureIsDisabled_ShouldReturn404()
+    {
+        // Arrange
+        var client = await _fixture.CreateMemberClientAsync("ana", disabledFeature: FeatureFlags.EbookPartnerSso);
+
+        // Act
+        var response = await client.PostAsync("/v1/sso/ebook-partner/token", content: null, CancellationToken);
+
+        // Assert
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
+        Assert.True((await ReadAsync(response)).TryGetProperty("traceId", out _));
     }
 
     [Theory]

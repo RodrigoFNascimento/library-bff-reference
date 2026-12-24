@@ -43,6 +43,12 @@ Rules that depend on data, such as the loan limit, belong to the use case.
 
 Groups with `RequireClientVersionValidation()` require `Client-Platform` and `Client-Version`. Old versions receive `426` and the `Minimum-Version` header.
 
+## Feature flags
+
+To turn a whole endpoint on and off, end its definition with `WithFeatureGate(...)`, with a name from `FeatureFlags`, as in `IssueEbookPartnerTokenEndpoint`. With the flag disabled, the endpoint returns `404`; document it with `ProducesProblem`. The endpoint stays in the OpenAPI document, and requests without a token still receive `401`.
+
+The existing flags are in [Security](security.md#feature-flags).
+
 ## Versioning
 
 The version is part of the route, except in `/.well-known`, whose address is defined by convention. An incompatible change creates a `V2` folder in the same group and keeps `V1` during the migration.

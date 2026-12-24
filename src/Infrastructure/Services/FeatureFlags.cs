@@ -3,8 +3,13 @@ namespace Infrastructure.Services;
 /// <summary>
 /// Groups the names of the application feature flags.
 /// </summary>
-internal static class FeatureFlags
+public static class FeatureFlags
 {
+    /// <summary>
+    /// Allows issuing SSO tokens for the e-book partner platform.
+    /// </summary>
+    public const string EbookPartnerSso = "EbookPartnerSso";
+
     /// <summary>
     /// Validates the card PIN in operations that require it.
     /// </summary>

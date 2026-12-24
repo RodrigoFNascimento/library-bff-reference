@@ -36,10 +36,15 @@ In development, `UseEphemeral` creates an in-memory certificate on each run. In 
 
 | Flag | Effect when disabled |
 | --- | --- |
+| `EbookPartnerSso` | `POST /v1/sso/ebook-partner/token` returns `404` to authenticated members |
 | `PinValidation` | The PIN is not checked |
 | `TelemetryEnrichment` | App and session data is not added to spans |
 
 `PinValidation` is a security control. Disable it only in test environments.
+
+`EbookPartnerSso` makes it possible to interrupt the integration, for example during an incident at the partner. Tokens already issued remain valid until they expire, and the `Sso:EbookPartner` settings are still required.
+
+A flag that is missing from the configuration is disabled. The flags are in the `FeatureManagement` section, and an environment variable such as `FeatureManagement__EbookPartnerSso` overrides the value.
 
 ## Secrets
 

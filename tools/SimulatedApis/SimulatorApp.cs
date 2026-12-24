@@ -20,6 +20,7 @@ public static class SimulatorApp
         var builder = WebApplication.CreateBuilder(args);
         builder.Services
             .AddProblemDetails()
+            .AddSingleton<AppAttestationIssuer>()
             .AddSingleton<FailureSimulator>()
             .AddSingleton<LibraryData>()
             .AddSingleton<SessionStore>()
@@ -31,6 +32,7 @@ public static class SimulatorApp
 
         app.MapFailureEndpoints();
         app.MapIdentityApi();
+        app.MapAppAttestationApi();
 
         MapApi(app, "members").MapMemberApi();
         MapApi(app, "circulation").MapCirculationApi();

@@ -12,6 +12,8 @@ internal sealed class HttpContextProvider : IHttpContextProvider
     public HttpContextProvider(IHttpContextAccessor httpContextAccessor) =>
         _httpContextAccessor = httpContextAccessor;
 
+    public string GetClientAttestation() => GetHeader(HttpHeaderNames.ClientAttestation);
+
     public string GetClientPlatform() => GetHeader(HttpHeaderNames.ClientPlatform);
 
     public string GetClientVersion() => GetHeader(HttpHeaderNames.ClientVersion);

@@ -1,9 +1,12 @@
 using Application.Models.Client;
 using Application.Providers;
 using Application.Reasons;
+using Application.Reasons.Security;
+using Application.Services.AppAttestation;
 using Application.Services.ClientVersion;
 using FluentResults;
 using Microsoft.AspNetCore.Http;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using NSubstitute;
 using WebApi.Filters.EndpointFilters;
@@ -43,7 +46,74 @@ public sealed class EndpointFiltersTests
         Assert.Equal(isValid, _wasNextCalled);
     }
 
-    private async Task InvokeAsync(ClientVersionValidationFilter filter) =>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task AppAttestationFilter_WhenTokenIsChecked_ShouldContinueOnlyOnSuccess(bool isValid)
+    {
+        // Arrange
+        var service = CreateAttestationService(
+            Result.OkIf(isValid, new SecurityError("message", SecurityFailures.InvalidAppAttestation)));
+
+        // Act
+        await InvokeAsync(new AppAttestationFilter(
+            service,
+            _httpContextProvider,
+            HttpResults.Mapper,
+            NullLogger<AppAttestationFilter>.Instance));
+
+        // Assert
+        Assert.Equal(isValid, _wasNextCalled);
+    }
+
+    [Theory]
+    [InlineData(nameof(SecurityError), LogLevel.Warning)]
+    [InlineData(nameof(ValidationError), LogLevel.Warning)]
+    [InlineData(nameof(Error), LogLevel.Error)]
+    public async Task AppAttestationFilter_WhenTokenIsRejected_ShouldLogOnlyOutagesAsErrors(
+        string errorType,
+        LogLevel expectedLevel)
+    {
+        // Arrange
+        var exception = new InvalidOperationException("cause");
+        Error error = errorType switch
+        {
+            nameof(SecurityError) => new SecurityError("message", SecurityFailures.InvalidAppAttestation),
+            nameof(ValidationError) => new ValidationError("header", "message"),
+            _ => new Error("message")
+        };
+        var logger = Substitute.For<ILogger<AppAttestationFilter>>();
+        logger
+            .IsEnabled(expectedLevel)
+            .Returns(true);
+        var service = CreateAttestationService(Result.Fail(error.CausedBy(exception)));
+
+        // Act
+        await InvokeAsync(new AppAttestationFilter(service, _httpContextProvider, HttpResults.Mapper, logger));
+
+        // Assert
+        var arguments = Assert.Single(
+            logger.ReceivedCalls(),
+            call => call.GetMethodInfo().Name == nameof(ILogger.Log)).GetArguments();
+        Assert.Equal(expectedLevel, arguments[0]);
+        Assert.Same(exception, arguments[3]);
+        Assert.Contains("Cause: cause", arguments[2]?.ToString());
+    }
+
+    private IAppAttestationService CreateAttestationService(Result result)
+    {
+        var service = Substitute.For<IAppAttestationService>();
+        _httpContextProvider
+            .GetClientAttestation()
+            .Returns("token");
+        service
+            .ValidateAsync("token", Arg.Any<CancellationToken>())
+            .Returns(result);
+
+        return service;
+    }
+
+    private async Task InvokeAsync(IEndpointFilter filter) =>
         await filter.InvokeAsync(
             new DefaultEndpointFilterInvocationContext(HttpResults.CreateContext()),
             _ =>

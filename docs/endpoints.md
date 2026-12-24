@@ -1,20 +1,20 @@
 # Endpoints
 
-| Method and route | Token | App version | PIN |
-| --- | :---: | :---: | :---: |
-| `POST /v1/authentication/login` | | ✔ | |
-| `POST /v1/authentication/refresh` | | ✔ | |
-| `POST /v1/authentication/logout` | | ✔ | |
-| `GET /.well-known/jwks.json` | | | |
-| `GET /v1/home/physical` | ✔ | | |
-| `GET /v1/home/digital` | ✔ | | |
-| `GET /v1/branches/{branchId}/opening-hours` | ✔ | | |
-| `POST /v1/loans/checkouts` | ✔ | ✔ | |
-| `GET /v1/loans/checkouts/{checkoutId}` | ✔ | ✔ | |
-| `POST /v1/loans/checkouts/{checkoutId}/confirmation` | ✔ | ✔ | ✔ |
-| `POST /v1/loans/{loanId}/renewal` | ✔ | ✔ | ✔ |
-| `POST /v1/sso/ebook-partner/token` | ✔ | | |
-| `GET /health`, `GET /alive` | | | |
+| Method and route | Token | App version | Attestation | PIN |
+| --- | :---: | :---: | :---: | :---: |
+| `POST /v1/authentication/login` | | ✔ | ✔ | |
+| `POST /v1/authentication/refresh` | | ✔ | ✔ | |
+| `POST /v1/authentication/logout` | | ✔ | | |
+| `GET /.well-known/jwks.json` | | | | |
+| `GET /v1/home/physical` | ✔ | | | |
+| `GET /v1/home/digital` | ✔ | | | |
+| `GET /v1/branches/{branchId}/opening-hours` | ✔ | | | |
+| `POST /v1/loans/checkouts` | ✔ | ✔ | | |
+| `GET /v1/loans/checkouts/{checkoutId}` | ✔ | ✔ | | |
+| `POST /v1/loans/checkouts/{checkoutId}/confirmation` | ✔ | ✔ | | ✔ |
+| `POST /v1/loans/{loanId}/renewal` | ✔ | ✔ | | ✔ |
+| `POST /v1/sso/ebook-partner/token` | ✔ | | | |
+| `GET /health`, `GET /alive` | | | | |
 
 ## Organization
 
@@ -44,6 +44,10 @@ Rules that depend on data, such as the loan limit, belong to the use case.
 ## App version
 
 Groups with `RequireClientVersionValidation()` require `Client-Platform` and `Client-Version`. Missing or invalid headers receive `400`, unsupported platforms receive `422`, and old versions receive `426` and the `Minimum-Version` header. The method also adds these responses to the OpenAPI document.
+
+## App attestation
+
+End the definition of an endpoint with `RequireAppAttestation()` to require the `Client-Attestation` header, as in `LoginEndpoint`. The method also adds the header and its failures to the OpenAPI document. The validation is described in [Security](security.md#app-attestation).
 
 ## Feature flags
 

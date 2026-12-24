@@ -1,9 +1,17 @@
 @bff = http://localhost:5080
 @simulator = http://localhost:5090
 
-### Log in
+### Get an app attestation token. The simulated provider issues it to anyone
+# @name attestation
+POST {{simulator}}/app-attestation/token
+Content-Type: application/json
+
+{ "appId": "library-app-android" }
+
+### Log in. Run "Get an app attestation token" first
 # @name login
 POST {{bff}}/v1/authentication/login
+Client-Attestation: {{attestation.response.body.$.token}}
 Client-Platform: Android
 Client-Version: 2.1.0
 Content-Type: application/json
@@ -12,6 +20,7 @@ Content-Type: application/json
 
 ### Renew the session. Each refresh token works only once: run "Log in" again before repeating
 POST {{bff}}/v1/authentication/refresh
+Client-Attestation: {{attestation.response.body.$.token}}
 Client-Platform: Android
 Client-Version: 2.1.0
 Content-Type: application/json

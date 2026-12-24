@@ -50,6 +50,7 @@ internal static class DependencyInjection
         services
             .ConfigureAll<OpenApiOptions>(options => options
                 .AddOperationTransformer<BearerSecurityOperationTransformer>()
+                .AddOperationTransformer<AppAttestationOperationTransformer>()
                 .AddOperationTransformer<ClientVersionValidationOperationTransformer>()
                 .AddDocumentTransformer<BearerSecuritySchemeTransformer>())
             .AddApiVersioning(options =>
@@ -91,6 +92,14 @@ internal static class DependencyInjection
                     .WithTitle("Session ended.")
                     .WithDetail(context => context.Result.FirstReason<SecurityError>().Message)
                     .WithExtension("code", _ => SecurityFailures.InvalidRefreshToken.Value));
+
+            mapper
+                .WhenReason<SecurityError>(error => error.FailureCode == SecurityFailures.InvalidAppAttestation)
+                .Problem(p => p
+                    .WithStatus(HttpStatusCode.Forbidden)
+                    .WithTitle("App not recognized.")
+                    .WithDetail(context => context.Result.FirstReason<SecurityError>().Message)
+                    .WithExtension("code", _ => SecurityFailures.InvalidAppAttestation.Value));
 
             mapper
                 .WhenReason<SecurityError>(error => error.FailureCode == SecurityFailures.InvalidPin)

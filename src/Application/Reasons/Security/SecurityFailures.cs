@@ -12,6 +12,12 @@ public static class SecurityFailures
         new("security.authentication_temporarily_blocked");
 
     /// <summary>
+    /// The app could not prove that it is genuine.
+    /// </summary>
+    public static readonly SecurityFailureCode InvalidAppAttestation =
+        new("security.invalid_app_attestation");
+
+    /// <summary>
     /// The member credentials are invalid.
     /// </summary>
     public static readonly SecurityFailureCode InvalidCredentials =

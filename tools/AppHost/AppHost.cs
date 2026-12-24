@@ -10,6 +10,7 @@ var simulatedApisEndpoint = simulatedApis.GetEndpoint("http");
 
 builder
     .AddDotnetProject("library-bff", "../../src/WebApi/WebApi.csproj")
+    .WithEnvironment("AppAttestation__JwksUrl", $"{simulatedApisEndpoint}/app-attestation/jwks")
     .WithEnvironment("Cache__Provider", "Redis")
     .WithEnvironment("Cache__ConnectionString", redis)
     .WithEnvironment("ExternalApis__AppManagement__Url", $"{simulatedApisEndpoint}/app-management/")

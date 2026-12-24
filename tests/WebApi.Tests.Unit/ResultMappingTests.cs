@@ -11,6 +11,7 @@ public sealed class ResultMappingTests
     {
         { SecurityFailures.InvalidCredentials.Value, 401, "Bearer realm=\"api\"" },
         { SecurityFailures.InvalidRefreshToken.Value, 401, "Bearer realm=\"api\"" },
+        { SecurityFailures.InvalidAppAttestation.Value, 403, null },
         { SecurityFailures.InvalidPin.Value, 422, null },
         { SecurityFailures.AuthenticationTemporarilyBlocked.Value, 429, null }
     };

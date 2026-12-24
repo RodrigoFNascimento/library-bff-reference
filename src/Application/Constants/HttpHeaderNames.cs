@@ -6,6 +6,11 @@ namespace Application.Constants;
 public static class HttpHeaderNames
 {
     /// <summary>
+    /// Contains the token that proves the request comes from the genuine app.
+    /// </summary>
+    public const string ClientAttestation = "Client-Attestation";
+
+    /// <summary>
     /// Identifies the client app platform.
     /// </summary>
     public const string ClientPlatform = "Client-Platform";

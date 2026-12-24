@@ -262,6 +262,30 @@ public sealed class EndpointsTests
             status => Assert.True(responses.TryGetProperty(status, out _), $"{status} is not documented."));
     }
 
+    [Theory]
+    [InlineData("/v1/authentication/login", true)]
+    [InlineData("/v1/authentication/refresh", true)]
+    [InlineData("/v1/authentication/logout", false)]
+    public async Task OpenApi_WhenEndpointRequiresAttestation_ShouldDocumentIt(string path, bool isRequired)
+    {
+        // Act
+        var document = await ReadAsync(await _fixture.CreateClient().GetAsync("/openapi/v1.json", CancellationToken));
+
+        // Assert
+        var operation = document
+            .GetProperty("paths")
+            .GetProperty(path)
+            .GetProperty("post");
+        Assert.Equal(isRequired, operation.GetProperty("responses").TryGetProperty("403", out _));
+        Assert.Equal(
+            isRequired,
+            operation
+                .GetProperty("parameters")
+                .EnumerateArray()
+                .Any(parameter => parameter.GetProperty("name").GetString() == "Client-Attestation"
+                    && parameter.GetProperty("required").GetBoolean()));
+    }
+
     private static async Task<JsonElement> ReadAsync(HttpResponseMessage response) =>
         await response.Content.ReadFromJsonAsync<JsonElement>(CancellationToken);
 

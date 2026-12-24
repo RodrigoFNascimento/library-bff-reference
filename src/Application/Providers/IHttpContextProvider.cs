@@ -8,6 +8,12 @@ namespace Application.Providers;
 public interface IHttpContextProvider
 {
     /// <summary>
+    /// Gets the client app attestation token.
+    /// </summary>
+    /// <returns>The token, or an empty string when not provided.</returns>
+    string GetClientAttestation();
+
+    /// <summary>
     /// Gets the client app platform.
     /// </summary>
     /// <returns>The platform, or an empty string when not provided.</returns>

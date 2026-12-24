@@ -20,9 +20,19 @@ public sealed class LibraryBffFixture : WebApplicationFactory<LoginRequest>, IAs
     private readonly WebApplication _simulator = SimulatorApp.Create("--urls=http://127.0.0.1:0");
 
     /// <summary>
+    /// Simulated provider that attests the app.
+    /// </summary>
+    public AppAttestationIssuer AppAttestation => _simulator.Services.GetRequiredService<AppAttestationIssuer>();
+
+    /// <summary>
     /// Programmable failures of the simulated APIs.
     /// </summary>
     public FailureSimulator Failures => _simulator.Services.GetRequiredService<FailureSimulator>();
+
+    /// <summary>
+    /// Base address of the simulated APIs.
+    /// </summary>
+    public string SimulatorUrl => _simulator.Urls.Single();
 
     /// <summary>
     /// Application tokens issued by the simulated APIs.
@@ -74,25 +84,25 @@ public sealed class LibraryBffFixture : WebApplicationFactory<LoginRequest>, IAs
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
-        var simulatorUrl = _simulator.Urls.Single();
-
         builder
             .UseEnvironment("Development")
+            .UseSetting("AppAttestation:JwksUrl", $"{SimulatorUrl}/app-attestation/jwks")
             .UseSetting("ApplicationCredentials:Password", LibraryData.ClientSecret)
             .UseSetting("Sso:EbookPartner:PseudonymKey", "integration-tests")
             .UseSetting("ExternalApis:Defaults:Resilience:Retry:Delay", "00:00:00.010")
-            .UseSetting("ExternalApis:AppManagement:Url", $"{simulatorUrl}/app-management/")
-            .UseSetting("ExternalApis:Branches:Url", $"{simulatorUrl}/branches/")
-            .UseSetting("ExternalApis:Circulation:Url", $"{simulatorUrl}/circulation/")
-            .UseSetting("ExternalApis:DigitalLibrary:Url", $"{simulatorUrl}/digital-library/")
-            .UseSetting("ExternalApis:Fines:Url", $"{simulatorUrl}/fines/")
-            .UseSetting("ExternalApis:Identity:Url", $"{simulatorUrl}/identity/")
-            .UseSetting("ExternalApis:Members:Url", $"{simulatorUrl}/members/")
-            .UseSetting("ExternalApis:Pins:Url", $"{simulatorUrl}/pin/");
+            .UseSetting("ExternalApis:AppManagement:Url", $"{SimulatorUrl}/app-management/")
+            .UseSetting("ExternalApis:Branches:Url", $"{SimulatorUrl}/branches/")
+            .UseSetting("ExternalApis:Circulation:Url", $"{SimulatorUrl}/circulation/")
+            .UseSetting("ExternalApis:DigitalLibrary:Url", $"{SimulatorUrl}/digital-library/")
+            .UseSetting("ExternalApis:Fines:Url", $"{SimulatorUrl}/fines/")
+            .UseSetting("ExternalApis:Identity:Url", $"{SimulatorUrl}/identity/")
+            .UseSetting("ExternalApis:Members:Url", $"{SimulatorUrl}/members/")
+            .UseSetting("ExternalApis:Pins:Url", $"{SimulatorUrl}/pin/");
     }
 
-    private static HttpClient AddAppHeaders(HttpClient client)
+    private HttpClient AddAppHeaders(HttpClient client)
     {
+        client.DefaultRequestHeaders.Add("Client-Attestation", AppAttestation.Issue("library-app-android"));
         client.DefaultRequestHeaders.Add("Client-Platform", "Android");
         client.DefaultRequestHeaders.Add("Client-Version", "2.1.0");
 

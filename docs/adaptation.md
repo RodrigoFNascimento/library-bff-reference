@@ -12,6 +12,7 @@ This repository is a reference, not a framework. Copy what solves a problem in y
 | Login, refresh, and logout endpoints | The only client is your own app | Use OAuth 2.1 with your identity provider and validate its tokens |
 | JWKS | Another application validates the token | Remove the `Discovery` folders |
 | SSO | A partner needs to recognize the user | Remove the `Sso` folder, `SsoTokenIssuer`, and the `EbookPartnerSso` flag |
+| App attestation | The client is an installed app, published in a store | Remove `RequireAppAttestation`, the `AppAttestation*` types, their settings, and the flag |
 | App version validation | The client is an installed app | Remove the filter |
 | Redis | There is more than one instance | Use the in-memory cache |
 | Aspire | You want to start all the pieces together and see their telemetry locally | Remove `tools/AppHost`, `aspire.config.json`, and the `aspire.cli` tool |
@@ -31,6 +32,8 @@ MediatR is pinned to version 12.5.0, the last one before the change to a commerc
 
 - Generate new secrets and store them in a vault.
 - Provide the signing certificates.
+- Replace the simulated attestation provider with a real one, such as Firebase App Check: point `AppAttestation` at it and confirm that its tokens have the claims checked by `AppAttestationService`. Before requiring the token from apps already published, measure how many requests would be rejected.
+- Decide how to serve genuine devices that the provider cannot attest, such as Android devices without Google services.
 - Set `Library:TimeZone` to the IANA identifier of your time zone, such as `America/New_York`. The application does not start without it.
 - Configure the trusted proxies and `AllowedHosts`.
 - Define how long a session lasts in your identity API. In the simulated one, sessions do not expire.

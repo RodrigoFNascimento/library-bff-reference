@@ -1,3 +1,5 @@
+using WebApi.Extensions;
+
 namespace WebApi.Endpoints.Authentication.V1.Refresh;
 
 /// <summary>
@@ -15,7 +17,8 @@ internal sealed class RefreshEndpoint : IEndpointDefinition
                 + "sending it again revokes the session.")
             .Produces<RefreshResponse>()
             .ProducesValidationProblem()
-            .ProducesProblem(StatusCodes.Status401Unauthorized);
+            .ProducesProblem(StatusCodes.Status401Unauthorized)
+            .RequireAppAttestation();
 
         return app;
     }

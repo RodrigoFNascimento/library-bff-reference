@@ -12,6 +12,8 @@
 
 This repository contains a reference BFF, implemented in .NET 10, for the app of a fictional public library. It serves as an example for other projects: prefer clear solutions that are easy to adapt, and do not include names, contracts, or data from real companies. The downstream APIs are simulated in `tools/SimulatedApis`.
 
+The only client of the BFF is the library's own app, for Android and iOS, with native screens. Its end users are the library members. No published version of the app exists.
+
 Write everything in English: code, routes, JSON fields, messages, comments, documentation, and file names.
 
 ## Before Changing the Code

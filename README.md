@@ -2,7 +2,7 @@
 
 A .NET 10 reference API for the app of a fictional public library. The domain is deliberately simple: what matters here is the structure of a *backend for frontend* (BFF), ready to be studied or adapted to other projects.
 
-The BFF receives requests from the app, queries eight internal APIs, and returns responses shaped for each screen. The internal APIs are simulated in this repository, so nothing external is needed to run it.
+The only client of the BFF is the library's own app, for Android and iOS, used by the library members. The BFF receives requests from the app, queries eight internal APIs, and returns responses shaped for each screen. The internal APIs are simulated in this repository, so nothing external is needed to run it.
 
 ## Run
 

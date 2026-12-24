@@ -2,7 +2,7 @@
 
 | Term | In code | Meaning |
 | --- | --- | --- |
-| Member | `Member` | Person registered with the library |
+| Member | `Member` | Person registered with the library; the end user of the app |
 | Card | `LibraryCard` | Identifies the member; the primary card is the first one that is active, valid, and belongs to the account holder |
 | Dependent | `IsDependent` | Holder of a card linked to another member |
 | Loan | `Loan`, `DigitalLoan` | Physical or digital book in the member's possession |

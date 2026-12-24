@@ -28,12 +28,13 @@ internal sealed class AuthenticateMemberHandler
             request.Password,
             cancellationToken);
 
-        return authenticateResult
-            .Bind(_accessTokenIssuer.Issue)
+        return authenticateResult.Bind(session => _accessTokenIssuer
+            .Issue(session.Member, session.SessionId)
             .Map(token => new AuthenticateMemberResponse(
                 token.Value,
                 TokenType: "Bearer",
                 token.IssuedAt,
-                token.ExpiresInSeconds));
+                token.ExpiresInSeconds,
+                session.RefreshToken)));
     }
 }

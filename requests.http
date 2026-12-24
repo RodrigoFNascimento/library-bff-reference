@@ -10,6 +10,22 @@ Content-Type: application/json
 
 { "username": "ana", "password": "reading123" }
 
+### Renew the session. Each refresh token works only once: run "Log in" again before repeating
+POST {{bff}}/v1/authentication/refresh
+Client-Platform: Android
+Client-Version: 2.1.0
+Content-Type: application/json
+
+{ "refresh_token": "{{login.response.body.$.refresh_token}}" }
+
+### Log out
+POST {{bff}}/v1/authentication/logout
+Client-Platform: Android
+Client-Version: 2.1.0
+Content-Type: application/json
+
+{ "refresh_token": "{{login.response.body.$.refresh_token}}" }
+
 ### Public key that validates the tokens
 GET {{bff}}/.well-known/jwks.json
 

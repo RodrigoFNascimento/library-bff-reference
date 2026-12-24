@@ -16,3 +16,5 @@
 | Collection | `Home.Physical`, `Home.Digital` | Physical books or digital books, each with its own home screen |
 | Downstream API | `ExternalApi` | Internal API consumed by the BFF |
 | Application | `ApplicationCredentials` | The BFF itself, when it authenticates with a downstream API |
+| Session | `AuthenticatedSession` | Period between the login and the logout, in which the app renews its access without asking for the password |
+| Refresh token | `RefreshToken` | Single-use token that renews the session |

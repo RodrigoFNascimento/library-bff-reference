@@ -3,6 +3,8 @@
 | Method and route | Token | App version | PIN |
 | --- | :---: | :---: | :---: |
 | `POST /v1/authentication/login` | | ✔ | |
+| `POST /v1/authentication/refresh` | | ✔ | |
+| `POST /v1/authentication/logout` | | ✔ | |
 | `GET /.well-known/jwks.json` | | | |
 | `GET /v1/home/physical` | ✔ | | |
 | `GET /v1/home/digital` | ✔ | | |

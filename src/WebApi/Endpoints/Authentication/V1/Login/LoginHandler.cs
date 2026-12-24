@@ -25,7 +25,7 @@ internal static class LoginHandler
         IHttpResultMapper httpResultMapper,
         CancellationToken cancellationToken)
     {
-        // The response contains a token, which intermediaries must not store.
+        // The response contains tokens, which intermediaries must not store.
         httpResponse.Headers.CacheControl = "no-store";
 
         var authenticateMemberResult = await sender.Send(
@@ -36,6 +36,7 @@ internal static class LoginHandler
             response.AccessToken,
             response.TokenType,
             response.ExpiresInSeconds,
-            response.IssuedAt)));
+            response.IssuedAt,
+            response.RefreshToken)));
     }
 }

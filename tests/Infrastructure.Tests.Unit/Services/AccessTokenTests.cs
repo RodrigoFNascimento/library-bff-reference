@@ -12,6 +12,8 @@ namespace Infrastructure.Tests.Unit.Services;
 
 public sealed class AccessTokenTests : IDisposable
 {
+    private const string SessionId = "session-1";
+
     private static readonly AuthenticatedMember _member = new("1001", "Ana");
 
     private static readonly DateTimeOffset _now = new(
@@ -43,7 +45,7 @@ public sealed class AccessTokenTests : IDisposable
         var publicKey = new PublicSigningKeyProvider(_certificateProvider).GetPublicKey().Value;
 
         // Act
-        var token = _issuer.Issue(_member).Value;
+        var token = _issuer.Issue(_member, SessionId).Value;
 
         // Assert
         var validation = await new JsonWebTokenHandler().ValidateTokenAsync(
@@ -76,7 +78,7 @@ public sealed class AccessTokenTests : IDisposable
     public void Issue_WhenTokenIsReadable_ShouldContainOnlyIdentifiers()
     {
         // Act
-        var token = new JsonWebToken(_issuer.Issue(_member).Value.Value);
+        var token = new JsonWebToken(_issuer.Issue(_member, SessionId).Value.Value);
 
         // Assert
         Assert.Equal(
@@ -85,14 +87,15 @@ public sealed class AccessTokenTests : IDisposable
     }
 
     [Fact]
-    public void Issue_WhenMemberLogsInAgain_ShouldStartAnotherSession()
+    public void Issue_WhenSessionIsRenewed_ShouldKeepSessionAndChangeTokenId()
     {
         // Act
-        var first = new JsonWebToken(_issuer.Issue(_member).Value.Value);
-        var second = new JsonWebToken(_issuer.Issue(_member).Value.Value);
+        var first = new JsonWebToken(_issuer.Issue(_member, SessionId).Value.Value);
+        var second = new JsonWebToken(_issuer.Issue(_member, SessionId).Value.Value);
 
         // Assert
-        Assert.NotEqual(first.GetClaim("sid").Value, second.GetClaim("sid").Value);
+        Assert.Equal(SessionId, first.GetClaim("sid").Value);
+        Assert.Equal(SessionId, second.GetClaim("sid").Value);
         Assert.NotEqual(first.Id, second.Id);
     }
 
@@ -114,7 +117,7 @@ public sealed class AccessTokenTests : IDisposable
             TestContext.Current.CancellationToken);
         Assert.Equal(HealthStatus.Healthy, before.Status);
         Assert.Equal(HealthStatus.Degraded, after.Status);
-        Assert.True(_issuer.Issue(_member).IsFailed);
+        Assert.True(_issuer.Issue(_member, SessionId).IsFailed);
         Assert.True(new PublicSigningKeyProvider(_certificateProvider).GetPublicKey().IsFailed);
     }
 }

@@ -10,6 +10,7 @@ public sealed class ResultMappingTests
     public static TheoryData<string, int, string?> SecurityCases => new()
     {
         { SecurityFailures.InvalidCredentials.Value, 401, "Bearer realm=\"api\"" },
+        { SecurityFailures.InvalidRefreshToken.Value, 401, "Bearer realm=\"api\"" },
         { SecurityFailures.InvalidPin.Value, 422, null },
         { SecurityFailures.AuthenticationTemporarilyBlocked.Value, 429, null }
     };

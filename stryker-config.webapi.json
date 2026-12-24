@@ -1,0 +1,9 @@
+{
+  "stryker-config": {
+    "project": "WebApi.csproj",
+    "test-projects": [
+      "tests/WebApi.Tests.Unit/WebApi.Tests.Unit.csproj"
+    ],
+    "test-runner": "mtp"
+  }
+}

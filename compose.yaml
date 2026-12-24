@@ -1,0 +1,43 @@
+# Local environment, not suitable for production. The application password comes from an environment variable.
+name: library-bff
+
+services:
+  bff:
+    build:
+      context: .
+      dockerfile: src/WebApi/Dockerfile
+    depends_on:
+      redis:
+        condition: service_healthy
+      simulated-apis:
+        condition: service_started
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ApplicationCredentials__Password: ${ApplicationCredentials__Password:?See the README to set the application password}
+      Cache__Provider: Redis
+      Cache__ConnectionString: redis:6379,abortConnect=false
+      ExternalApis__AppManagement__Url: http://simulated-apis:8080/app-management/
+      ExternalApis__Branches__Url: http://simulated-apis:8080/branches/
+      ExternalApis__Circulation__Url: http://simulated-apis:8080/circulation/
+      ExternalApis__DigitalLibrary__Url: http://simulated-apis:8080/digital-library/
+      ExternalApis__Fines__Url: http://simulated-apis:8080/fines/
+      ExternalApis__Identity__Url: http://simulated-apis:8080/identity/
+      ExternalApis__Members__Url: http://simulated-apis:8080/members/
+      ExternalApis__Pins__Url: http://simulated-apis:8080/pin/
+    ports:
+      - "127.0.0.1:5080:8080"
+
+  simulated-apis:
+    build:
+      context: .
+      dockerfile: tools/SimulatedApis/Dockerfile
+    ports:
+      - "127.0.0.1:5090:8080"
+
+  redis:
+    image: redis:8-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 2s
+      timeout: 2s
+      retries: 15

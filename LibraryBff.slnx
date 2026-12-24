@@ -1,0 +1,19 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Application/Application.csproj" />
+    <Project Path="src/Domain/Domain.csproj" />
+    <Project Path="src/Infrastructure/Infrastructure.csproj" />
+    <Project Path="src/WebApi/WebApi.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Application.Tests.Unit/Application.Tests.Unit.csproj" />
+    <Project Path="tests/Architecture.Tests/Architecture.Tests.csproj" />
+    <Project Path="tests/Domain.Tests.Unit/Domain.Tests.Unit.csproj" />
+    <Project Path="tests/Infrastructure.Tests.Unit/Infrastructure.Tests.Unit.csproj" />
+    <Project Path="tests/WebApi.Tests.Integration/WebApi.Tests.Integration.csproj" />
+    <Project Path="tests/WebApi.Tests.Unit/WebApi.Tests.Unit.csproj" />
+  </Folder>
+  <Folder Name="/tools/">
+    <Project Path="tools/SimulatedApis/SimulatedApis.csproj" />
+  </Folder>
+</Solution>

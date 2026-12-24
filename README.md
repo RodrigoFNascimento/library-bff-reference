@@ -40,6 +40,8 @@ dotnet aspire run
 
 The addresses do not change: the BFF is still at <http://localhost:5080/swagger>. Stop the processes started manually before running this command, because they use the same ports.
 
+When updating Aspire, change the `Aspire.Hosting.*` packages in [`AppHost.csproj`](tools/AppHost/AppHost.csproj) and `aspire.cli` in [`dotnet-tools.json`](dotnet-tools.json) to the same version.
+
 ### Run with Docker Compose
 
 To run everything in containers, including Redis, provide the same values in environment variables, because the containers do not read the user secrets:

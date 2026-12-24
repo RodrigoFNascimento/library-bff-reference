@@ -15,6 +15,8 @@ dotnet test
 
 The integration tests start the BFF in memory and the simulated APIs on a free port. They do not need Docker and use the in-memory cache; therefore, they do not cover Redis.
 
+To test an endpoint with a feature flag disabled, use `CreateMemberClientAsync` from `LibraryBffFixture` with `disabledFeature`. It starts a separate instance of the BFF and logs in to it. Each instance generates its own signing key, so a token from the shared instance receives `401`.
+
 ## Checking Redis
 
 After changing the cache, check it manually against a real Redis:

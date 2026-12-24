@@ -32,3 +32,9 @@ dotnet tool restore
 ```powershell
 dotnet stryker --config-file stryker-config.application.json
 ```
+
+A surviving mutant is not always a gap in the tests: Stryker has already reported as survivors mutants that the tests catch. When a survivor is on a line that a test checks, confirm it before writing another test:
+
+1. Apply the mutation to the code by hand.
+2. Run the tests of the layer. If one fails, the mutant is a false survivor.
+3. Undo the mutation.

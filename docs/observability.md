@@ -8,9 +8,11 @@ Serilog writes JSON to the console. Each entry includes the trace, the app versi
 
 Masking works by property name. It does not find a secret written in the text of a message.
 
+When a collector is configured, the same entries are also exported through the OpenTelemetry Protocol (OTLP), after masking.
+
 ## Traces and metrics
 
-OpenTelemetry instruments ASP.NET Core, `HttpClient`, the runtime, and Redis. Nothing is exported until `OTEL_EXPORTER_OTLP_ENDPOINT` is set.
+OpenTelemetry instruments ASP.NET Core, `HttpClient`, the runtime, and Redis. Logs, traces, and metrics are exported only when `OTEL_EXPORTER_OTLP_ENDPOINT` is set.
 
 A span is marked as an error only on unexpected failures. An invalid PIN, for example, must not trigger alerts.
 

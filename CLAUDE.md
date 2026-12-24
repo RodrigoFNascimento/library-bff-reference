@@ -93,6 +93,7 @@ Report which validations were run and their results. Do not claim that builds or
 
 - When fixing diagnostics, refactoring, or writing code, proactively check all diagnostics available in the environment, including informational messages.
 - Check all remaining diagnostics; do not limit yourself to errors and warnings or rely only on the diagnostic result of one file.
+- `dotnet build` does not show informational messages. List them with `dotnet format LibraryBff.slnx --no-restore --verify-no-changes --severity info`. Ignore `IDE0290` (use primary constructor): the repository uses explicit constructors. Because of it, the command fails even when the change introduced nothing.
 - During the task, fix errors, warnings, and informational messages introduced by the code you created or changed when the recommended fix can be applied to the code. Preserve behavior and report any concrete reason that prevents the fix.
 - Do not update dependencies unrelated to the change just because you detect preexisting warnings; report them without widening the scope.
 - Do not declare the diagnostics resolved until you have checked the remaining messages.

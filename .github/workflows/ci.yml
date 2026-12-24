@@ -2,14 +2,17 @@ name: CI
 
 on:
   pull_request:
+  push:
+    branches:
+      - main
 
 permissions:
   contents: read
 
-# A new push to the pull request cancels the run of the previous one.
+# A new push to the pull request cancels the run of the previous one. Runs on main are not interrupted.
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   build-and-test:

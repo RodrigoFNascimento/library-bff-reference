@@ -1,0 +1,48 @@
+# Endpoints
+
+| Method and route | Token | App version | PIN |
+| --- | :---: | :---: | :---: |
+| `POST /v1/authentication/login` | | ✔ | |
+| `GET /.well-known/jwks.json` | | | |
+| `GET /v1/home/physical` | ✔ | | |
+| `GET /v1/home/digital` | ✔ | | |
+| `GET /v1/branches/{branchId}/opening-hours` | ✔ | | |
+| `POST /v1/loans/checkouts` | ✔ | ✔ | |
+| `GET /v1/loans/checkouts/{checkoutId}` | ✔ | ✔ | |
+| `POST /v1/loans/checkouts/{checkoutId}/confirmation` | ✔ | ✔ | ✔ |
+| `POST /v1/loans/{loanId}/renewal` | ✔ | ✔ | ✔ |
+| `POST /v1/sso/ebook-partner/token` | ✔ | | |
+| `GET /health`, `GET /alive` | | | |
+
+## Organization
+
+```text
+Endpoints/Loans
+├── LoanGroup.cs                 Base route, version, authorization, and filters
+└── V1/RenewLoan
+    ├── RenewLoanEndpoint.cs     Route and OpenAPI metadata
+    ├── RenewLoanHandler.cs      Conversion between HTTP and the use case
+    └── RenewLoanResponse.cs     JSON contract
+```
+
+The HTTP contracts are separate from the `Application` types. Renaming an internal property does not change the API.
+
+## Contracts
+
+- `[JsonPropertyName]` defines the public name of each field.
+- Required properties use `required` or constructor parameters and appear as required in OpenAPI.
+- Nullable properties are omitted when they have no value.
+
+## Validation
+
+The format is validated by attributes, with ASP.NET Core's native validation. In records, `[Required]` uses the `property:` target, but `[Display]` must stay on the parameter, without a target: that is where the ASP.NET Core generator reads the name shown in the message. The keys of the `errors` object use the C# property name.
+
+Rules that depend on data, such as the loan limit, belong to the use case.
+
+## App version
+
+Groups with `RequireClientVersionValidation()` require `Client-Platform` and `Client-Version`. Old versions receive `426` and the `Minimum-Version` header.
+
+## Versioning
+
+The version is part of the route, except in `/.well-known`, whose address is defined by convention. An incompatible change creates a `V2` folder in the same group and keeps `V1` during the migration.

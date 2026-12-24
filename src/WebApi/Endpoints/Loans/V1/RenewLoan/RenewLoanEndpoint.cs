@@ -1,0 +1,21 @@
+namespace WebApi.Endpoints.Loans.V1.RenewLoan;
+
+/// <summary>
+/// Exposes the renewal of a loan.
+/// </summary>
+internal sealed class RenewLoanEndpoint : IEndpointDefinition
+{
+    public IEndpointRouteBuilder MapEndpoint(IEndpointRouteBuilder app)
+    {
+        app.MapPost("/{loanId}/renewal", RenewLoanHandler.Handle)
+            .WithName("RenewLoan")
+            .WithSummary("Renews a loan.")
+            .WithDescription("Extends the due date when the loan is not overdue, on hold, or at the renewal limit.")
+            .Produces<RenewLoanResponse>()
+            .ProducesValidationProblem()
+            .ProducesProblem(StatusCodes.Status404NotFound)
+            .ProducesProblem(StatusCodes.Status422UnprocessableEntity);
+
+        return app;
+    }
+}

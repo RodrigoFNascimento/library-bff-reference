@@ -1,0 +1,24 @@
+# Observability
+
+## Logs
+
+Serilog writes JSON to the console. Each entry includes the trace, the app version, the member, and the session, when known.
+
+`LoggingBehavior` logs the request that failed. The properties listed in `SensitiveLogProperties` are replaced with `***MASKED***`, including inside objects. When creating a sensitive field, include the C# property name in that list.
+
+Masking works by property name. It does not find a secret written in the text of a message.
+
+## Traces and metrics
+
+OpenTelemetry instruments ASP.NET Core, `HttpClient`, the runtime, and Redis. Nothing is exported until `OTEL_EXPORTER_OTLP_ENDPOINT` is set.
+
+A span is marked as an error only on unexpected failures. An invalid PIN, for example, must not trigger alerts.
+
+## Health
+
+| Route | Checks | Use |
+| --- | --- | --- |
+| `/alive` | The process responds | Restart the instance |
+| `/health` | Cache, certificates, and downstream APIs | Take the instance out of load balancing |
+
+An unavailable downstream API results in `Degraded`, which still responds with `200`: the other screens keep working. Only the cache makes the application `Unhealthy`.

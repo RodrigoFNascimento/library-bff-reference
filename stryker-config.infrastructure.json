@@ -1,0 +1,9 @@
+{
+  "stryker-config": {
+    "project": "Infrastructure.csproj",
+    "test-projects": [
+      "tests/Infrastructure.Tests.Unit/Infrastructure.Tests.Unit.csproj"
+    ],
+    "test-runner": "mtp"
+  }
+}

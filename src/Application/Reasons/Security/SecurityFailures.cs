@@ -1,0 +1,25 @@
+namespace Application.Reasons.Security;
+
+/// <summary>
+/// Groups the failure codes of the security checks.
+/// </summary>
+public static class SecurityFailures
+{
+    /// <summary>
+    /// Member authentication is temporarily blocked.
+    /// </summary>
+    public static readonly SecurityFailureCode AuthenticationTemporarilyBlocked =
+        new("security.authentication_temporarily_blocked");
+
+    /// <summary>
+    /// The member credentials are invalid.
+    /// </summary>
+    public static readonly SecurityFailureCode InvalidCredentials =
+        new("security.invalid_credentials");
+
+    /// <summary>
+    /// The provided PIN is invalid.
+    /// </summary>
+    public static readonly SecurityFailureCode InvalidPin =
+        new("security.invalid_pin");
+}

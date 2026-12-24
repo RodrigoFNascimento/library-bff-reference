@@ -1,0 +1,86 @@
+# Library BFF Reference
+
+A .NET 10 reference API for the app of a fictional public library. The domain is deliberately simple: what matters here is the structure of a *backend for frontend* (BFF), ready to be studied or adapted to other projects.
+
+The BFF receives requests from the app, queries eight internal APIs, and returns responses shaped for each screen. The internal APIs are simulated in this repository, so nothing external is needed to run it.
+
+## Run
+
+Requirement: .NET 10 SDK or later, with the ASP.NET Core 10 runtime.
+
+Once per machine, store the password that the BFF uses to authenticate with the internal APIs. Replace `<password>` with the value of `ClientSecret` in [`LibraryData.cs`](tools/SimulatedApis/LibraryData.cs):
+
+```powershell
+dotnet user-secrets set "ApplicationCredentials:Password" "<password>" --project src/WebApi
+```
+
+In one terminal, start the simulated APIs:
+
+```powershell
+dotnet run --project tools/SimulatedApis
+```
+
+In another, start the BFF:
+
+```powershell
+dotnet run --project src/WebApi
+```
+
+Open <http://localhost:5080/swagger> or use the ready-made requests in [`requests.http`](requests.http).
+
+To run with Redis, in containers, provide the same password in an environment variable, because the containers do not read the user secrets:
+
+```powershell
+$env:ApplicationCredentials__Password = "<password>"
+docker compose up --build
+```
+
+### Demo data
+
+| User | Password | PIN | Situation |
+| --- | --- | --- | --- |
+| `ana` | `reading123` | `1234` | On-time, overdue, and reserved loans; a fine and holds |
+| `bruno` | `reading123` | `4321` | One loan that has reached the renewal limit |
+| `carla` | `reading123` | `9999` | Blocked card |
+
+| Book | Checkout result |
+| --- | --- |
+| `common-book` | Approved |
+| `rare-book` | Requires a PIN |
+| `reference-work` | Denied |
+
+The only registered branch is `downtown`.
+
+## What this project demonstrates
+
+| Topic | Where to look |
+| --- | --- |
+| Layers and dependency rules | [Architecture](docs/architecture.md) |
+| Use cases with MediatR and behaviors | [Use cases](docs/use-cases.md) |
+| Endpoints, validation, filters, and OpenAPI | [Endpoints](docs/endpoints.md) |
+| Expected failures without exceptions | [Error handling](docs/errors.md) |
+| HTTP integration, authentication, and resilience | [Integrations](docs/integrations.md) |
+| Login, signed JWT, SSO, and PIN | [Security](docs/security.md) |
+| Masked logs, traces, and health checks | [Observability](docs/observability.md) |
+| Unit, architecture, and integration tests | [Testing](docs/testing.md) |
+
+To use this repository as a starting point, follow the [adaptation guide](docs/adaptation.md). The complete documentation is in the [index](docs/README.md).
+
+## Claude Code
+
+The repository is configured for [Claude Code](https://code.claude.com/docs): [`CLAUDE.md`](CLAUDE.md) gathers the general guidance, [`.claude/rules`](.claude/rules) contains rules applied according to the file being edited, and [`.claude/skills`](.claude/skills/README.md) contains skills for specific tasks. Two skills are the repository's own, one for integrating downstream APIs and another for reducing cognitive complexity; the others are third-party, under the MIT license.
+
+## Structure
+
+```text
+src/Domain            Library rules, with no dependencies
+src/Application       Use cases and ports
+src/Infrastructure    Integrations, cache, tokens, and telemetry
+src/WebApi            HTTP contract
+tools/SimulatedApis   Simulated internal APIs
+tests                 One test project per layer, plus architecture and integration
+```
+
+## Language
+
+Everything is written in English: code, routes, JSON fields, messages, and documentation. The [glossary](GLOSSARY.md) defines the domain terms.

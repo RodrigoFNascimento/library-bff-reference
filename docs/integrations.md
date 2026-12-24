@@ -1,0 +1,53 @@
+# Integrations
+
+Each downstream API has a port in `Application/Repositories` and a repository in `Infrastructure/Repositories`. The `*ApiResponse` types represent the external contract and never leave that folder.
+
+`DownstreamApiRepository` concentrates what is common: sending, reading the JSON, and converting failures. A missing or null required field is treated as a contract break.
+
+## Registration
+
+```csharp
+.AddExternalApi<IFineRepository, FineApiRepository>(configuration, "Fines")
+```
+
+This line configures the address, authentication, resilience, and health check. The settings come from `ExternalApis:Defaults`, and the API section can override any value.
+
+## Application authentication
+
+`ApplicationAuthenticationHandler` gets a token from the identity API, through the OAuth 2.0 client credentials flow, and adds it to the requests. The token is cached until 10 seconds before it expires. If the API responds with `401`, a new token is obtained and the request is retried once.
+
+## Resilience
+
+The pipeline, from the outermost to the innermost layer:
+
+| Strategy | Default | Note |
+| --- | --- | --- |
+| Total timeout | 15 s | Includes all attempts |
+| Circuit breaker | 50% failures in 60 s, minimum of 10 calls | Opens for 30 s |
+| Retry | 2 times, starting at 500 ms | Exponential and with jitter |
+| Attempt timeout | 5 s | |
+| New token after `401` | 1 time | |
+
+Only idempotent methods are retried. A `POST` is retried only with the `Idempotency-Key` header, as checkout creation does. Without it, a retry could record two loans. Token issuance is the exception, because it does not change business data.
+
+## Cache
+
+| Data | Location | Duration |
+| --- | --- | --- |
+| Application token | Distributed cache | Token lifetime minus 10 s |
+| Branch opening hours | Distributed cache | 10 min |
+
+In development, `Cache:Provider` is `Memory`. With more than one instance, use `Redis`. If Redis becomes unavailable, the operations that depend on the cache fail.
+
+## Triggering failures
+
+The simulated APIs accept scheduled failures, useful for observing resilience:
+
+```http
+POST http://localhost:5090/simulation/failures
+Content-Type: application/json
+
+{ "path": "/holds", "status": 503, "count": 9 }
+```
+
+`path` is the end of the affected route. `DELETE /simulation/failures` removes the failures, and `DELETE /simulation/tokens` revokes the application tokens.

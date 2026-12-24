@@ -1,0 +1,213 @@
+using Application.Models.Client;
+using Application.Reasons.Security;
+using Domain.Branches;
+using Domain.Checkouts;
+using Domain.Members;
+using Infrastructure.Repositories.AppManagement;
+using Infrastructure.Repositories.Branches;
+using Infrastructure.Repositories.Circulation;
+using Infrastructure.Repositories.Identity;
+using Infrastructure.Repositories.Members;
+using Infrastructure.Repositories.Pins;
+using Microsoft.Extensions.Caching.Distributed;
+using Microsoft.Extensions.Caching.Memory;
+using Microsoft.Extensions.Options;
+using System.Net;
+
+namespace Infrastructure.Tests.Unit.Repositories;
+
+public sealed class ApiRepositoriesTests
+{
+    [Fact]
+    public async Task GetAppVersionsAsync_WhenPlatformIsUnknown_ShouldIgnoreIt()
+    {
+        // Arrange
+        var (client, _) = StubHttpMessageHandler.CreateClient(
+            HttpStatusCode.OK,
+            """[{"platform":"Web","minimumVersion":"x"},{"platform":"ios","minimumVersion":"2.0.0"}]""");
+
+        // Act
+        var result = await new AppManagementApiRepository(client)
+            .GetAppVersionsAsync(TestContext.Current.CancellationToken);
+
+        // Assert
+        Assert.Equal(
+            new AppVersionInfo(OperatingSystemFamily.iOS, new SemanticVersion(2, 0, 0)),
+            Assert.Single(result.Value));
+    }
+
+    [Fact]
+    public async Task GetOpeningHoursAsync_WhenCalledTwice_ShouldUseCache()
+    {
+        // Arrange
+        var (client, handler) = StubHttpMessageHandler.CreateClient(
+            HttpStatusCode.OK,
+            """[{"dayOfWeek":0},{"dayOfWeek":1,"opensAt":"08:00:00","closesAt":"20:00:00"}]""");
+        var sut = new BranchApiRepository(
+            client,
+            new MemoryDistributedCache(Options.Create(new MemoryDistributedCacheOptions())));
+
+        // Act
+        await sut.GetOpeningHoursAsync("downtown", TestContext.Current.CancellationToken);
+        var result = await sut.GetOpeningHoursAsync("downtown", TestContext.Current.CancellationToken);
+
+        // Assert
+        Assert.Equal(
+            [
+                new OpeningHours(DayOfWeek.Sunday, OpensAt: null, ClosesAt: null),
+                new OpeningHours(DayOfWeek.Monday, new TimeOnly(8, 0), new TimeOnly(20, 0))
+            ],
+            result.Value);
+        Assert.Single(handler.Requests);
+    }
+
+    [Theory]
+    [InlineData("approved", CheckoutStatus.Approved)]
+    [InlineData("pending_pin", CheckoutStatus.PinRequired)]
+    [InlineData("denied", CheckoutStatus.Denied)]
+    public async Task GetCheckoutAsync_WhenStatusIsKnown_ShouldMapToDomain(string status, CheckoutStatus expected)
+    {
+        // Arrange
+        var (client, handler) = StubHttpMessageHandler.CreateClient(
+            HttpStatusCode.OK,
+            $$"""{"checkoutId":"checkout-1","status":"{{status}}"}""");
+
+        // Act
+        var result = await new CirculationApiRepository(client)
+            .GetCheckoutAsync("1001", "checkout-1", TestContext.Current.CancellationToken);
+
+        // Assert
+        Assert.Equal(new Checkout("checkout-1", expected), result.Value);
+        Assert.EndsWith("/members/1001/checkouts/checkout-1", Assert.Single(handler.Requests).Uri);
+    }
+
+    [Fact]
+    public async Task GetCheckoutAsync_WhenStatusIsUnknown_ShouldFail()
+    {
+        // Arrange
+        var (client, _) = StubHttpMessageHandler.CreateClient(
+            HttpStatusCode.OK,
+            """{"checkoutId":"checkout-1","status":"new-status"}""");
+
+        // Act
+        var result = await new CirculationApiRepository(client)
+            .GetCheckoutAsync("1001", "checkout-1", TestContext.Current.CancellationToken);
+
+        // Assert
+        Assert.True(result.IsFailed);
+    }
+
+    [Fact]
+    public async Task CreateCheckoutAsync_WhenSent_ShouldIncludeIdempotencyKey()
+    {
+        // Arrange
+        var (client, handler) = StubHttpMessageHandler.CreateClient(
+            HttpStatusCode.OK,
+            """{"checkoutId":"checkout-1","status":"approved"}""");
+
+        // Act
+        var result = await new CirculationApiRepository(client)
+            .CreateCheckoutAsync("1001", "book", TestContext.Current.CancellationToken);
+
+        // Assert
+        Assert.Equal(new Checkout("checkout-1", CheckoutStatus.Approved), result.Value);
+        var request = Assert.Single(handler.Requests);
+        Assert.True(request.HasIdempotencyKey);
+        Assert.Equal("""{"bookId":"book"}""", request.Body);
+    }
+
+    [Fact]
+    public async Task ConfirmCheckoutAsync_WhenSent_ShouldPostConfirmation()
+    {
+        // Arrange
+        var (client, handler) = StubHttpMessageHandler.CreateClient(HttpStatusCode.NoContent);
+
+        // Act
+        var result = await new CirculationApiRepository(client)
+            .ConfirmCheckoutAsync("1001", "checkout-1", TestContext.Current.CancellationToken);
+
+        // Assert
+        Assert.True(result.IsSuccess);
+        var request = Assert.Single(handler.Requests);
+        Assert.Equal(HttpMethod.Post, request.Method);
+        Assert.EndsWith("/members/1001/checkouts/checkout-1/confirmation", request.Uri);
+    }
+
+    [Fact]
+    public async Task RenewLoanAsync_WhenSent_ShouldPutNewDueDate()
+    {
+        // Arrange
+        var (client, handler) = StubHttpMessageHandler.CreateClient(HttpStatusCode.NoContent);
+
+        // Act
+        await new CirculationApiRepository(client).RenewLoanAsync(
+            "1001",
+            "loan-1",
+            new DateOnly(year: 2026, month: 3, day: 24),
+            TestContext.Current.CancellationToken);
+
+        // Assert
+        var request = Assert.Single(handler.Requests);
+        Assert.Equal(HttpMethod.Put, request.Method);
+        Assert.Equal("""{"dueDate":"2026-03-24"}""", request.Body);
+    }
+
+    [Theory]
+    [InlineData("active", LibraryCardStatus.Active)]
+    [InlineData("canceled", LibraryCardStatus.Canceled)]
+    [InlineData("new-status", LibraryCardStatus.Blocked)]
+    public async Task GetLibraryCardsAsync_WhenStatusIsReceived_ShouldMapSafely(
+        string status,
+        LibraryCardStatus expected)
+    {
+        // Arrange
+        var (client, _) = StubHttpMessageHandler.CreateClient(
+            HttpStatusCode.OK,
+            $$"""[{"cardNumber":"1","holderName":"Ana","status":"{{status}}","isDependent":false,"expiryDate":"2030-01-01"}]""");
+
+        // Act
+        var result = await new MemberApiRepository(client)
+            .GetLibraryCardsAsync("1001", TestContext.Current.CancellationToken);
+
+        // Assert
+        Assert.Equal(expected, Assert.Single(result.Value).Status);
+    }
+
+    [Theory]
+    [InlineData(HttpStatusCode.UnprocessableEntity, "security.invalid_credentials")]
+    [InlineData(HttpStatusCode.Locked, "security.authentication_temporarily_blocked")]
+    public async Task AuthenticateMemberAsync_WhenRefused_ShouldReturnSecurityFailure(
+        HttpStatusCode statusCode,
+        string expectedCode)
+    {
+        // Arrange
+        var (client, _) = StubHttpMessageHandler.CreateClient(statusCode);
+
+        // Act
+        var result = await new IdentityApiRepository(client)
+            .AuthenticateMemberAsync(
+                "ana",
+                "password",
+                OperatingSystemFamily.Android,
+                TestContext.Current.CancellationToken);
+
+        // Assert
+        Assert.Equal(expectedCode, Assert.IsType<SecurityError>(Assert.Single(result.Errors)).FailureCode.Value);
+    }
+
+    [Fact]
+    public async Task AuthenticatePin_WhenRefused_ShouldReturnInvalidPin()
+    {
+        // Arrange
+        var (client, _) = StubHttpMessageHandler.CreateClient(HttpStatusCode.UnprocessableEntity);
+
+        // Act
+        var result = await new PinApiRepository(client)
+            .AuthenticateAsync("LIB-000102", "0000", TestContext.Current.CancellationToken);
+
+        // Assert
+        Assert.Equal(
+            SecurityFailures.InvalidPin,
+            Assert.IsType<SecurityError>(Assert.Single(result.Errors)).FailureCode);
+    }
+}

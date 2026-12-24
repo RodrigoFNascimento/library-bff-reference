@@ -1,0 +1,76 @@
+@bff = http://localhost:5080
+@simulator = http://localhost:5090
+
+### Log in
+# @name login
+POST {{bff}}/v1/authentication/login
+Client-Platform: Android
+Client-Version: 2.1.0
+Content-Type: application/json
+
+{ "username": "ana", "password": "reading123" }
+
+### Public key that validates the tokens
+GET {{bff}}/.well-known/jwks.json
+
+### Home screen of the physical collection
+GET {{bff}}/v1/home/physical
+Authorization: Bearer {{login.response.body.$.access_token}}
+
+### Home screen of the digital collection
+GET {{bff}}/v1/home/digital
+Authorization: Bearer {{login.response.body.$.access_token}}
+
+### Branch opening hours
+GET {{bff}}/v1/branches/downtown/opening-hours
+Authorization: Bearer {{login.response.body.$.access_token}}
+
+### Request a book that requires a PIN
+# @name checkout
+POST {{bff}}/v1/loans/checkouts
+Authorization: Bearer {{login.response.body.$.access_token}}
+Client-Platform: Android
+Client-Version: 2.1.0
+Content-Type: application/json
+
+{ "bookId": "rare-book" }
+
+### Query the checkout
+GET {{bff}}/v1/loans/checkouts/{{checkout.response.body.$.checkoutId}}
+Authorization: Bearer {{login.response.body.$.access_token}}
+Client-Platform: Android
+Client-Version: 2.1.0
+
+### Confirm with the PIN
+POST {{bff}}/v1/loans/checkouts/{{checkout.response.body.$.checkoutId}}/confirmation
+Authorization: Bearer {{login.response.body.$.access_token}}
+Client-Platform: Android
+Client-Version: 2.1.0
+Content-Type: application/json
+
+{ "pin": "1234" }
+
+### Renew a loan
+POST {{bff}}/v1/loans/loan-1/renewal
+Authorization: Bearer {{login.response.body.$.access_token}}
+Client-Platform: Android
+Client-Version: 2.1.0
+Content-Type: application/json
+
+{ "pin": "1234" }
+
+### Issue the SSO token
+POST {{bff}}/v1/sso/ebook-partner/token
+Authorization: Bearer {{login.response.body.$.access_token}}
+
+### Health
+GET {{bff}}/health
+
+### Simulate holds being unavailable
+POST {{simulator}}/simulation/failures
+Content-Type: application/json
+
+{ "path": "/holds", "status": 503, "count": 9 }
+
+### Remove the simulated failures
+DELETE {{simulator}}/simulation/failures

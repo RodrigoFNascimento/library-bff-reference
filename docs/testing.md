@@ -43,6 +43,14 @@ dotnet tool restore
 dotnet stryker --config-file stryker-config.application.json
 ```
 
+To test only the files you changed, which is faster and leaves fewer survivors to review, add `--mutate` with a pattern. Repeat the option for more than one pattern:
+
+```powershell
+dotnet stryker --config-file stryker-config.application.json --mutate "**/UseCases/Authentication/**/*.cs"
+```
+
+Run one configuration at a time. Simultaneous runs share the `stryker-mutant-<n>.txt` files in the temporary folder and interfere with each other: they finish without an error, but the results are not reliable. To run them in parallel, give each one its own copy of the repository and its own folder in the `TEMP` and `TMP` environment variables.
+
 A surviving mutant is not always a gap in the tests: Stryker has already reported as survivors mutants that the tests catch. When a survivor is on a line that a test checks, confirm it before writing another test:
 
 1. Apply the mutation to the code by hand.

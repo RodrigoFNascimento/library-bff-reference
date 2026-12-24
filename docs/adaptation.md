@@ -11,7 +11,7 @@ This repository is a reference, not a framework. Copy what solves a problem in y
 | HTTP resilience | There are network dependencies | Remove `ExternalApis` |
 | Login endpoint | The only client is your own app | Use OAuth 2.1 with your identity provider and validate its tokens |
 | JWKS | Another application validates the token | Remove the `Discovery` folders |
-| SSO | A partner needs to recognize the user | Remove the `Sso` folder and `SsoTokenIssuer` |
+| SSO | A partner needs to recognize the user | Remove the `Sso` folder, `SsoTokenIssuer`, and the `EbookPartnerSso` flag |
 | App version validation | The client is an installed app | Remove the filter |
 | Redis | There is more than one instance | Use the in-memory cache |
 | Aspire | You want to start all the pieces together and see their telemetry locally | Remove `tools/AppHost`, `aspire.config.json`, and the `aspire.cli` tool |

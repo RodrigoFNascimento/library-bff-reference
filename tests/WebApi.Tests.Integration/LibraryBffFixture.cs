@@ -41,23 +41,21 @@ public sealed class LibraryBffFixture : WebApplicationFactory<LoginRequest>, IAs
     /// Creates a client with the app headers but without a token.
     /// </summary>
     /// <returns>The HTTP client.</returns>
-    public HttpClient CreateAppClient()
-    {
-        var client = CreateClient();
-        client.DefaultRequestHeaders.Add("Client-Platform", "Android");
-        client.DefaultRequestHeaders.Add("Client-Version", "2.1.0");
-
-        return client;
-    }
+    public HttpClient CreateAppClient() => AddAppHeaders(CreateClient());
 
     /// <summary>
     /// Creates an authenticated client.
     /// </summary>
     /// <param name="username">Simulated API user.</param>
+    /// <param name="disabledFeature">
+    /// Feature flag to disable, in a separate instance of the BFF; <see langword="null"/> to use the shared one.
+    /// </param>
     /// <returns>The HTTP client.</returns>
-    public async Task<HttpClient> CreateMemberClientAsync(string username)
+    public async Task<HttpClient> CreateMemberClientAsync(string username, string? disabledFeature = null)
     {
-        var client = CreateAppClient();
+        var client = disabledFeature is null
+            ? CreateAppClient()
+            : AddAppHeaders(CreateFactoryWithout(disabledFeature).CreateClient());
         var member = _simulator.Services
             .GetRequiredService<LibraryData>()
             .Members
@@ -93,4 +91,16 @@ public sealed class LibraryBffFixture : WebApplicationFactory<LoginRequest>, IAs
             .UseSetting("ExternalApis:Members:Url", $"{simulatorUrl}/members/")
             .UseSetting("ExternalApis:Pins:Url", $"{simulatorUrl}/pin/");
     }
+
+    private static HttpClient AddAppHeaders(HttpClient client)
+    {
+        client.DefaultRequestHeaders.Add("Client-Platform", "Android");
+        client.DefaultRequestHeaders.Add("Client-Version", "2.1.0");
+
+        return client;
+    }
+
+    // The fixture disposes the factories created from it.
+    private WebApplicationFactory<LoginRequest> CreateFactoryWithout(string feature) =>
+        WithWebHostBuilder(builder => builder.UseSetting($"FeatureManagement:{feature}", "false"));
 }

@@ -56,6 +56,7 @@ public static class DependencyInjection
         var configuration = builder.Configuration;
 
         services
+            .AddTime(configuration)
             .AddAuth(configuration)
             .AddCache(configuration)
             .AddTelemetry(configuration)
@@ -86,6 +87,19 @@ public static class DependencyInjection
             .AddExternalApi<IPinRepository, PinApiRepository>(configuration, "Pins");
 
         return builder;
+    }
+
+    private static IServiceCollection AddTime(this IServiceCollection services, IConfiguration configuration)
+    {
+        services
+            .AddOptionsWithValidateOnStart<LibrarySettings>()
+            .Bind(configuration.GetRequiredSection(LibrarySettings.SectionName))
+            .ValidateDataAnnotations()
+            .Validate(
+                static settings => settings.HasKnownTimeZone(),
+                $"{LibrarySettings.SectionName}:{nameof(LibrarySettings.TimeZone)} is not a known time zone.");
+
+        return services.AddSingleton<TimeProvider, LibraryTimeProvider>();
     }
 
     private static IServiceCollection AddAuth(this IServiceCollection services, IConfiguration configuration)

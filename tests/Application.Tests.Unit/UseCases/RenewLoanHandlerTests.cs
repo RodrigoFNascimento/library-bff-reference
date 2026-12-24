@@ -47,6 +47,32 @@ public sealed class RenewLoanHandlerTests
             .RenewLoanAsync(default!, default!, default, TestContext.Current.CancellationToken);
     }
 
+    [Theory]
+    [InlineData(-14, true)]
+    [InlineData(14, false)]
+    public async Task Handle_WhenLoanIsDueToday_ShouldUseTheDateOfTheTimeZone(int offsetInHours, bool isAllowed)
+    {
+        // Arrange
+        // At noon UTC, it is still the previous day in one time zone and already the next day in the other.
+        var timeProvider = TestData.CreateTimeProvider();
+        timeProvider.SetLocalTimeZone(TimeZoneInfo.CreateCustomTimeZone(
+            id: "test",
+            baseUtcOffset: TimeSpan.FromHours(offsetInHours),
+            displayName: null,
+            standardDisplayName: null));
+        var loan = TestData.CreateLoan() with { DueDate = TestData.Today };
+        ConfigureLoans(loan);
+        _circulationRepository
+            .RenewLoanAsync(default!, default!, default, TestContext.Current.CancellationToken)
+            .ReturnsForAnyArgs(Result.Ok());
+
+        // Act
+        var result = await HandleAsync(loan.LoanId, timeProvider);
+
+        // Assert
+        Assert.Equal(isAllowed, result.IsSuccess);
+    }
+
     [Fact]
     public async Task Handle_WhenLoanDoesNotBelongToMember_ShouldReturnNotFound()
     {
@@ -65,8 +91,8 @@ public sealed class RenewLoanHandlerTests
             .GetLoansAsync(TestData.MemberId, Arg.Any<CancellationToken>())
             .Returns(Result.Ok(loans));
 
-    private Task<Result<RenewLoanResponse>> HandleAsync(string loanId) =>
-        new RenewLoanHandler(_circulationRepository, TestData.CreateTimeProvider()).Handle(
+    private Task<Result<RenewLoanResponse>> HandleAsync(string loanId, TimeProvider? timeProvider = null) =>
+        new RenewLoanHandler(_circulationRepository, timeProvider ?? TestData.CreateTimeProvider()).Handle(
             new RenewLoanRequest(TestData.MemberId, loanId, "1234"),
             TestContext.Current.CancellationToken);
 }

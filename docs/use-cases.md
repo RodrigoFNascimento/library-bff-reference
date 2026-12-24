@@ -29,3 +29,5 @@ Deciding which data is optional is a product decision. Silently omitting a fine,
 ## Time
 
 Handlers receive `TimeProvider`, and domain rules receive the date as a parameter. This way, the tests control the calendar.
+
+The current date decides whether a loan is overdue and how much the fine is. It comes from the time zone in `Library:TimeZone`, never from the server, which usually runs in UTC. To get it, use `GetToday()`.

@@ -30,7 +30,6 @@ public static class DependencyInjection
         });
 
         return services
-            .AddSingleton(TimeProvider.System)
             .AddScoped<IClientVersionService, ClientVersionService>()
             .AddScoped<ILibraryCardService, LibraryCardService>()
             .AddScoped<IMemberAuthenticator, MemberAuthenticator>()

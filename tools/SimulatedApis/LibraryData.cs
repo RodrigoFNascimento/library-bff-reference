@@ -23,11 +23,16 @@ public sealed class LibraryData
     public const int MaximumLoans = 5;
 
     /// <summary>
+    /// Current date in UTC, the time zone that the BFF uses in development.
+    /// </summary>
+    public static DateOnly Today => DateOnly.FromDateTime(DateTime.UtcNow);
+
+    /// <summary>
     /// Initializes the data with due dates relative to the current date.
     /// </summary>
     public LibraryData()
     {
-        var today = DateOnly.FromDateTime(DateTime.Today);
+        var today = Today;
 
         Members =
         [
@@ -95,7 +100,7 @@ public sealed class LibraryData
     {
         var loanId = $"loan-{Guid.NewGuid():N}";
         var book = Books[bookId];
-        var dueDate = DateOnly.FromDateTime(DateTime.Today).AddDays(14);
+        var dueDate = Today.AddDays(14);
         Loans[loanId] = new SimulatedLoan(loanId, memberId, book.Title, book.Author, dueDate, 0, false);
     }
 }

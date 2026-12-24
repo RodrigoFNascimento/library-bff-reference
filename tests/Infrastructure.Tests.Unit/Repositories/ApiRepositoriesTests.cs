@@ -270,11 +270,15 @@ public sealed class ApiRepositoriesTests
         Assert.Equal("""{"refreshToken":"first"}""", request.Body);
     }
 
-    [Fact]
-    public async Task AuthenticatePin_WhenRefused_ShouldReturnInvalidPin()
+    [Theory]
+    [InlineData(HttpStatusCode.UnprocessableEntity, "security.invalid_pin")]
+    [InlineData(HttpStatusCode.Locked, "security.authentication_temporarily_blocked")]
+    public async Task AuthenticatePin_WhenRefused_ShouldReturnSecurityError(
+        HttpStatusCode statusCode,
+        string expectedCode)
     {
         // Arrange
-        var (client, _) = StubHttpMessageHandler.CreateClient(HttpStatusCode.UnprocessableEntity);
+        var (client, _) = StubHttpMessageHandler.CreateClient(statusCode);
 
         // Act
         var result = await new PinApiRepository(client)
@@ -282,7 +286,7 @@ public sealed class ApiRepositoriesTests
 
         // Assert
         Assert.Equal(
-            SecurityFailures.InvalidPin,
-            Assert.IsType<SecurityError>(Assert.Single(result.Errors)).FailureCode);
+            expectedCode,
+            Assert.IsType<SecurityError>(Assert.Single(result.Errors)).FailureCode.Value);
     }
 }

@@ -23,6 +23,7 @@ public static class SimulatorApp
             .AddSingleton<AppAttestationIssuer>()
             .AddSingleton<FailureSimulator>()
             .AddSingleton<LibraryData>()
+            .AddSingleton<PinAttempts>()
             .AddSingleton<SessionStore>()
             .AddSingleton<TokenStore>();
 

@@ -1,4 +1,5 @@
 using Infrastructure.Services;
+using SimulatedApis;
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
@@ -193,6 +194,26 @@ public sealed class EndpointsTests
         Assert.Equal(HttpStatusCode.OK, renewed.StatusCode);
         Assert.Equal(1, (await ReadAsync(renewed)).GetProperty("remainingRenewals").GetInt32());
         Assert.Equal(HttpStatusCode.UnprocessableEntity, overdue.StatusCode);
+    }
+
+    [Fact]
+    public async Task ConfirmCheckout_WhenPinIsWrongTooManyTimes_ShouldReturn429EvenForTheRightPin()
+    {
+        // Arrange
+        var client = await _fixture.CreateMemberClientAsync("diego");
+        const string Uri = "/v1/loans/checkouts/any/confirmation";
+
+        for (var i = 0; i < PinAttempts.MaximumFailures; i++)
+            await SendPinAsync(client, Uri, "0000");
+
+        // Act
+        var response = await SendPinAsync(client, Uri, "2468");
+
+        // Assert
+        Assert.Equal(HttpStatusCode.TooManyRequests, response.StatusCode);
+        Assert.Equal(
+            "security.authentication_temporarily_blocked",
+            (await ReadAsync(response)).GetProperty("code").GetString());
     }
 
     [Fact]

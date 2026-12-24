@@ -144,12 +144,19 @@ public static class LibraryApis
     /// </summary>
     /// <param name="group">API group.</param>
     public static void MapPinApi(this RouteGroupBuilder group) =>
-        group.MapPost("/authentication", (PinRequest request, LibraryData data) =>
-            data.Members.Any(member =>
+        group.MapPost("/authentication", (PinRequest request, LibraryData data, PinAttempts attempts) =>
+        {
+            var matches = data.Members.Any(member =>
                 member.Pin == request.Pin
-                && member.Cards.Any(card => card.Number == request.CardNumber))
+                && member.Cards.Any(card => card.Number == request.CardNumber));
+
+            if (!attempts.TryRegister(request.CardNumber, matches))
+                return Results.Problem("PIN blocked.", statusCode: StatusCodes.Status423Locked);
+
+            return matches
                 ? Results.NoContent()
-                : Results.Problem("PIN does not match.", statusCode: StatusCodes.Status422UnprocessableEntity));
+                : Results.Problem("PIN does not match.", statusCode: StatusCodes.Status422UnprocessableEntity);
+        });
 
     private static void MapCheckouts(RouteGroupBuilder group)
     {

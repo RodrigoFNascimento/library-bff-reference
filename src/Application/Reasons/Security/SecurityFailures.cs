@@ -6,7 +6,7 @@ namespace Application.Reasons.Security;
 public static class SecurityFailures
 {
     /// <summary>
-    /// Member authentication is temporarily blocked.
+    /// The login or the PIN is temporarily blocked after too many invalid attempts.
     /// </summary>
     public static readonly SecurityFailureCode AuthenticationTemporarilyBlocked =
         new("security.authentication_temporarily_blocked");

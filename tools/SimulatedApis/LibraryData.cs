@@ -49,6 +49,10 @@ public sealed class LibraryData
             new("1003", "carla", "reading123", "Carla Example", "9999",
             [
                 new("LIB-000301", "Carla Example", "blocked", false, today.AddYears(1))
+            ]),
+            new("1004", "diego", "reading123", "Diego Example", "2468",
+            [
+                new("LIB-000401", "Diego Example", "active", false, today.AddYears(1))
             ])
         ];
 

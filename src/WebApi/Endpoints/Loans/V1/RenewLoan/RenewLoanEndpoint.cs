@@ -14,7 +14,8 @@ internal sealed class RenewLoanEndpoint : IEndpointDefinition
             .Produces<RenewLoanResponse>()
             .ProducesValidationProblem()
             .ProducesProblem(StatusCodes.Status404NotFound)
-            .ProducesProblem(StatusCodes.Status422UnprocessableEntity);
+            .ProducesProblem(StatusCodes.Status422UnprocessableEntity)
+            .ProducesProblem(StatusCodes.Status429TooManyRequests);
 
         return app;
     }

@@ -15,6 +15,14 @@ dotnet test
 
 The integration tests start the BFF in memory and the simulated APIs on a free port. They do not need Docker and use the in-memory cache; therefore, they do not cover Redis.
 
+## Checking Redis
+
+After changing the cache, check it manually against a real Redis:
+
+1. [Run with Aspire](../README.md#run-with-aspire) and wait until all the resources are healthy.
+2. Log in and request the opening hours of the `downtown` branch, using [`requests.http`](../requests.http).
+3. In the dashboard, open the traces of `library-bff` and confirm that they contain Redis commands, such as `HMGET`, without errors.
+
 ## Coverage
 
 ```powershell

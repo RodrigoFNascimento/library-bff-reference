@@ -9,6 +9,23 @@ namespace Infrastructure.Tests.Unit.ExternalApis;
 
 public sealed class DownstreamApiRepositoryTests
 {
+    [Fact]
+    public async Task CheckHealthAsync_WhenApiResponds_ShouldSendMarkedRequestToHealthPath()
+    {
+        // Arrange
+        var (client, handler) = StubHttpMessageHandler.CreateClient(HttpStatusCode.OK);
+        var sut = new FineApiRepository(client);
+
+        // Act
+        var result = await sut.CheckHealthAsync(TestContext.Current.CancellationToken);
+
+        // Assert
+        Assert.True(result.IsSuccess);
+        var request = Assert.Single(handler.Requests);
+        Assert.True(request.IsHealthCheck);
+        Assert.Equal("https://api.example/base/health", request.Uri);
+    }
+
     [Theory]
     [InlineData(HttpStatusCode.NotFound, typeof(ContentNotFoundError))]
     [InlineData(HttpStatusCode.Conflict, typeof(BusinessError))]

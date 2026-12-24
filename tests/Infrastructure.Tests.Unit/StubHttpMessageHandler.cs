@@ -1,3 +1,4 @@
+using Infrastructure.ExternalApis;
 using System.Net;
 using System.Text;
 
@@ -40,7 +41,8 @@ internal sealed class StubHttpMessageHandler : HttpMessageHandler
             request.RequestUri!.AbsoluteUri,
             request.Headers.Authorization?.Parameter,
             request.Headers.Contains("Idempotency-Key"),
-            body));
+            body,
+            request.IsHealthCheck()));
 
         return _createResponse(Requests.Count);
     }
@@ -54,4 +56,5 @@ internal sealed record RecordedRequest(
     string Uri,
     string? Token,
     bool HasIdempotencyKey,
-    string? Body);
+    string? Body,
+    bool IsHealthCheck);

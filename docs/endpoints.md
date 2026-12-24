@@ -39,7 +39,7 @@ The HTTP contracts are separate from the `Application` types. Renaming an intern
 
 The format is validated by attributes, with ASP.NET Core's native validation. In records, `[Required]` uses the `property:` target, but `[Display]` must stay on the parameter, without a target: that is where the ASP.NET Core generator reads the name shown in the message. The keys of the `errors` object use the C# property name.
 
-Rules that depend on data, such as the loan limit, belong to the use case.
+Rules that depend on data, such as the renewal limit, belong to the use case.
 
 ## App version
 
@@ -48,6 +48,19 @@ Groups with `RequireClientVersionValidation()` require `Client-Platform` and `Cl
 ## App attestation
 
 End the definition of an endpoint with `RequireAppAttestation()` to require the `Client-Attestation` header, as in `LoginEndpoint`. The method also adds the header and its failures to the OpenAPI document. The validation is described in [Security](security.md#app-attestation).
+
+## Repeated requests
+
+The app may not receive the response of an operation that succeeded and send it again. The reasons for this design are in [ADR 5](adr/0005-safe-retries-of-checkouts-and-renewals.md).
+
+| Operation | What the app sends | Response to a repeated request |
+| --- | --- | --- |
+| Checkout creation | `Idempotency-Key` header, with 16 to 64 letters, digits, hyphens, or underscores, such as a UUID | The checkout already created, with its current status |
+| Renewal | `currentDueDate` field, with the due date shown to the member | The renewal already made |
+
+The app must generate one key for each checkout the member requests and repeat it only when retrying. Using the key for another book results in `422`, as does a `currentDueDate` that no longer matches the loan.
+
+A repeated checkout confirmation changes nothing, but receives `422`. Query the checkout to find out its status.
 
 ## Adding a required header
 

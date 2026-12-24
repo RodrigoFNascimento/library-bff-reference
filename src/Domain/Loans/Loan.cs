@@ -38,6 +38,11 @@ public sealed record Loan(
     public const decimal MaximumFine = 20m;
 
     /// <summary>
+    /// Number of renewals still allowed by the limit.
+    /// </summary>
+    public int RemainingRenewals => Math.Max(MaximumRenewals - RenewalCount, 0);
+
+    /// <summary>
     /// Checks whether the due date has passed.
     /// </summary>
     /// <param name="today">Reference date.</param>
@@ -82,4 +87,12 @@ public sealed record Loan(
     /// </summary>
     /// <returns>The current due date plus <see cref="RenewalPeriodInDays"/>.</returns>
     public DateOnly GetRenewedDueDate() => DueDate.AddDays(RenewalPeriodInDays);
+
+    /// <summary>
+    /// Checks whether the current due date is the result of renewing the loan from another one.
+    /// </summary>
+    /// <param name="previousDueDate">Due date before the renewal.</param>
+    /// <returns><see langword="true"/> if that renewal was already made; otherwise, <see langword="false"/>.</returns>
+    public bool WasRenewedFrom(DateOnly previousDueDate) =>
+        RenewalCount > 0 && DueDate.AddDays(-RenewalPeriodInDays) == previousDueDate;
 }

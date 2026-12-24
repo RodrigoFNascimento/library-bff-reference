@@ -29,7 +29,7 @@ The arrows inside the BFF are project references. At runtime, `Application` call
 2. The group filter checks the app version.
 3. The endpoint creates the `RenewLoanRequest` with the member from the token, never with an identifier sent by the client.
 4. `RequiresPinBehavior` validates the PIN before the handler.
-5. The handler queries the loans, and `Loan.GetRenewalRefusal` decides whether the renewal is allowed.
+5. The handler queries the loans, recognizes a repeated request, and `Loan.GetRenewalRefusal` decides whether the renewal is allowed.
 6. The repository sends the new due date to the circulation API.
 7. The mapper converts the `Result` into an HTTP response.
 

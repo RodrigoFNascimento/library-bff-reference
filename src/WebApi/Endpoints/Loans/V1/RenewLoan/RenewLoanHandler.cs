@@ -1,4 +1,3 @@
-using Application.UseCases.Loans.RenewLoan;
 using FluentResults.HttpMapping.Execution;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
@@ -24,15 +23,19 @@ internal static class RenewLoanHandler
     /// <returns>The HTTP result.</returns>
     public static async Task<IResult> Handle(
         [FromRoute(Name = "loanId")] string loanId,
-        PinRequest request,
+        RenewLoanRequest request,
         ClaimsPrincipal user,
         ISender sender,
         IHttpResultMapper httpResultMapper,
         CancellationToken cancellationToken)
     {
-        var renewLoanResult = await sender.Send(
-            new RenewLoanRequest(user.GetMemberId(), loanId, request.Pin),
-            cancellationToken);
+        var applicationRequest = new Application.UseCases.Loans.RenewLoan.RenewLoanRequest(
+            user.GetMemberId(),
+            loanId,
+            request.CurrentDueDate!.Value,
+            request.Pin);
+
+        var renewLoanResult = await sender.Send(applicationRequest, cancellationToken);
 
         return httpResultMapper.Map(renewLoanResult.Map(response =>
             new RenewLoanResponse(response.DueDate, response.RemainingRenewals)));

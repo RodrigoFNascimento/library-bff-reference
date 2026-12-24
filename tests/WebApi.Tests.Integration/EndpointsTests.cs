@@ -145,7 +145,7 @@ public sealed class EndpointsTests
         var client = await _fixture.CreateMemberClientAsync("bruno");
 
         // Act
-        var response = await client.PostAsJsonAsync("/v1/loans/checkouts", new { bookId }, CancellationToken);
+        var response = await SendCheckoutAsync(client, bookId);
 
         // Assert
         Assert.Equal(expectedStatus, (await ReadAsync(response)).GetProperty("status").GetString());
@@ -181,19 +181,94 @@ public sealed class EndpointsTests
     }
 
     [Fact]
-    public async Task RenewLoan_WhenAllowed_ShouldReturnNewDueDate()
+    public async Task RenewLoan_WhenAllowed_ShouldRenewOnlyOnce()
     {
         // Arrange
         var client = await _fixture.CreateMemberClientAsync("ana");
 
         // Act
-        var renewed = await SendPinAsync(client, "/v1/loans/loan-1/renewal", "1234");
-        var overdue = await SendPinAsync(client, "/v1/loans/loan-2/renewal", "1234");
+        var renewed = await SendRenewalAsync(client, "loan-1", LibraryData.Today.AddDays(5));
+        var repeated = await SendRenewalAsync(client, "loan-1", LibraryData.Today.AddDays(5));
+        var overdue = await SendRenewalAsync(client, "loan-2", LibraryData.Today.AddDays(-6));
 
         // Assert
         Assert.Equal(HttpStatusCode.OK, renewed.StatusCode);
-        Assert.Equal(1, (await ReadAsync(renewed)).GetProperty("remainingRenewals").GetInt32());
+        var renewal = await ReadAsync(renewed);
+        Assert.Equal(1, renewal.GetProperty("remainingRenewals").GetInt32());
+        Assert.Equal(renewal.GetRawText(), (await ReadAsync(repeated)).GetRawText());
         Assert.Equal(HttpStatusCode.UnprocessableEntity, overdue.StatusCode);
+    }
+
+    [Fact]
+    public async Task RenewLoan_WhenDueDateIsMissing_ShouldReturn400()
+    {
+        // Arrange
+        var client = await _fixture.CreateMemberClientAsync("ana");
+
+        // Act
+        var response = await SendRenewalAsync(client, "loan-3", currentDueDate: null);
+
+        // Assert
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.True((await ReadAsync(response)).GetProperty("errors").TryGetProperty("CurrentDueDate", out _));
+    }
+
+    [Fact]
+    public async Task CreateCheckout_WhenRepeated_ShouldReturnTheSameCheckoutEvenAtTheLimit()
+    {
+        // Arrange
+        var client = await _fixture.CreateMemberClientAsync("diego");
+        var lastKey = Guid.NewGuid().ToString();
+
+        for (var i = 0; i < LibraryData.MaximumLoans - 1; i++)
+            await CreateCheckoutAsync(client, "common-book");
+
+        // Act
+        var last = await SendCheckoutAsync(client, "common-book", lastKey);
+        var repeated = await SendCheckoutAsync(client, "common-book", lastKey);
+        var otherBook = await SendCheckoutAsync(client, "rare-book", lastKey);
+        var overLimit = await SendCheckoutAsync(client, "common-book");
+
+        // Assert
+        Assert.Equal(HttpStatusCode.OK, repeated.StatusCode);
+        Assert.Equal((await ReadAsync(last)).GetRawText(), (await ReadAsync(repeated)).GetRawText());
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, otherBook.StatusCode);
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, overLimit.StatusCode);
+        Assert.Contains("limit", (await ReadAsync(overLimit)).GetProperty("detail").GetString());
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("short")]
+    [InlineData("invalid characters!")]
+    public async Task CreateCheckout_WhenIdempotencyKeyIsInvalid_ShouldReturn400(string idempotencyKey)
+    {
+        // Arrange
+        var client = await _fixture.CreateMemberClientAsync("ana");
+
+        // Act
+        var response = await SendCheckoutAsync(client, "reference-work", idempotencyKey);
+
+        // Assert
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Contains("'Idempotency-Key'", (await ReadAsync(response)).GetProperty("errors").GetRawText());
+    }
+
+    [Fact]
+    public async Task CreateCheckout_WhenIdempotencyKeyIsMissing_ShouldReturn400()
+    {
+        // Arrange
+        var client = await _fixture.CreateMemberClientAsync("ana");
+
+        // Act
+        var response = await client.PostAsJsonAsync(
+            "/v1/loans/checkouts",
+            new { bookId = "reference-work" },
+            CancellationToken);
+
+        // Assert
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Contains("'Idempotency-Key'", (await ReadAsync(response)).GetProperty("errors").GetRawText());
     }
 
     [Fact]
@@ -214,6 +289,33 @@ public sealed class EndpointsTests
         Assert.Equal(
             "security.authentication_temporarily_blocked",
             (await ReadAsync(response)).GetProperty("code").GetString());
+    }
+
+    [Fact]
+    public async Task OpenApi_WhenOperationCanBeRepeated_ShouldRequireWhatMakesItSafe()
+    {
+        // Act
+        var document = await ReadAsync(await _fixture.CreateClient().GetAsync("/openapi/v1.json", CancellationToken));
+
+        // Assert
+        var key = Assert.Single(
+            document
+                .GetProperty("paths")
+                .GetProperty("/v1/loans/checkouts")
+                .GetProperty("post")
+                .GetProperty("parameters")
+                .EnumerateArray(),
+            parameter => parameter.GetProperty("name").GetString() == "Idempotency-Key");
+        Assert.True(key.TryGetProperty("required", out var isRequired) && isRequired.GetBoolean());
+        Assert.Contains(
+            "currentDueDate",
+            document
+                .GetProperty("components")
+                .GetProperty("schemas")
+                .GetProperty("RenewLoanRequest")
+                .GetProperty("required")
+                .EnumerateArray()
+                .Select(field => field.GetString()));
     }
 
     [Fact]
@@ -313,9 +415,32 @@ public sealed class EndpointsTests
     private static Task<HttpResponseMessage> SendPinAsync(HttpClient client, string uri, string pin) =>
         client.PostAsJsonAsync(uri, new { pin }, CancellationToken);
 
+    private static Task<HttpResponseMessage> SendRenewalAsync(
+        HttpClient client,
+        string loanId,
+        DateOnly? currentDueDate) =>
+        client.PostAsJsonAsync(
+            $"/v1/loans/{loanId}/renewal",
+            new { pin = "1234", currentDueDate },
+            CancellationToken);
+
+    private static async Task<HttpResponseMessage> SendCheckoutAsync(
+        HttpClient client,
+        string bookId,
+        string? idempotencyKey = null)
+    {
+        using var request = new HttpRequestMessage(HttpMethod.Post, "/v1/loans/checkouts")
+        {
+            Content = JsonContent.Create(new { bookId })
+        };
+        request.Headers.Add("Idempotency-Key", idempotencyKey ?? Guid.NewGuid().ToString());
+
+        return await client.SendAsync(request, CancellationToken);
+    }
+
     private static async Task<string> CreateCheckoutAsync(HttpClient client, string bookId)
     {
-        var response = await client.PostAsJsonAsync("/v1/loans/checkouts", new { bookId }, CancellationToken);
+        var response = await SendCheckoutAsync(client, bookId);
         response.EnsureSuccessStatusCode();
 
         return $"/v1/loans/checkouts/{(await ReadAsync(response)).GetProperty("checkoutId").GetString()}";

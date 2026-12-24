@@ -47,6 +47,46 @@ public sealed class RenewLoanHandlerTests
             .RenewLoanAsync(default!, default!, default, TestContext.Current.CancellationToken);
     }
 
+    [Fact]
+    public async Task Handle_WhenRenewalIsRepeated_ShouldReturnTheSameResultWithoutRenewingAgain()
+    {
+        // Arrange
+        // After the renewal, the loan is at the limit, which must not refuse the repeated request.
+        var previousDueDate = TestData.CreateLoan().DueDate;
+        var renewedDueDate = previousDueDate.AddDays(Loan.RenewalPeriodInDays);
+        ConfigureLoans(TestData.CreateLoan() with
+        {
+            DueDate = renewedDueDate,
+            RenewalCount = Loan.MaximumRenewals
+        });
+
+        // Act
+        var result = await HandleAsync("loan-1", currentDueDate: previousDueDate);
+
+        // Assert
+        Assert.Equal(new RenewLoanResponse(renewedDueDate, RemainingRenewals: 0), result.Value);
+        await _circulationRepository.DidNotReceiveWithAnyArgs()
+            .RenewLoanAsync(default!, default!, default, TestContext.Current.CancellationToken);
+    }
+
+    [Fact]
+    public async Task Handle_WhenDueDateHasChanged_ShouldNotPersist()
+    {
+        // Arrange
+        var loan = TestData.CreateLoan();
+        ConfigureLoans(loan);
+
+        // Act
+        var result = await HandleAsync(loan.LoanId, currentDueDate: loan.DueDate.AddDays(-1));
+
+        // Assert
+        Assert.Equal(
+            "The due date of this loan has changed. Check it before renewing.",
+            Assert.IsType<BusinessError>(Assert.Single(result.Errors)).Message);
+        await _circulationRepository.DidNotReceiveWithAnyArgs()
+            .RenewLoanAsync(default!, default!, default, TestContext.Current.CancellationToken);
+    }
+
     [Theory]
     [InlineData(-14, true)]
     [InlineData(14, false)]
@@ -67,7 +107,7 @@ public sealed class RenewLoanHandlerTests
             .ReturnsForAnyArgs(Result.Ok());
 
         // Act
-        var result = await HandleAsync(loan.LoanId, timeProvider);
+        var result = await HandleAsync(loan.LoanId, timeProvider, currentDueDate: loan.DueDate);
 
         // Assert
         Assert.Equal(isAllowed, result.IsSuccess);
@@ -91,8 +131,15 @@ public sealed class RenewLoanHandlerTests
             .GetLoansAsync(TestData.MemberId, Arg.Any<CancellationToken>())
             .Returns(Result.Ok(loans));
 
-    private Task<Result<RenewLoanResponse>> HandleAsync(string loanId, TimeProvider? timeProvider = null) =>
+    private Task<Result<RenewLoanResponse>> HandleAsync(
+        string loanId,
+        TimeProvider? timeProvider = null,
+        DateOnly? currentDueDate = null) =>
         new RenewLoanHandler(_circulationRepository, timeProvider ?? TestData.CreateTimeProvider()).Handle(
-            new RenewLoanRequest(TestData.MemberId, loanId, "1234"),
+            new RenewLoanRequest(
+                TestData.MemberId,
+                loanId,
+                currentDueDate ?? TestData.CreateLoan().DueDate,
+                "1234"),
             TestContext.Current.CancellationToken);
 }

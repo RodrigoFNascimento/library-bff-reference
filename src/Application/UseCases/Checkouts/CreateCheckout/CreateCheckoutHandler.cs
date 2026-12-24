@@ -1,4 +1,3 @@
-using Application.Reasons;
 using Application.Repositories;
 using FluentResults;
 using MediatR;
@@ -17,19 +16,12 @@ internal sealed class CreateCheckoutHandler
         CreateCheckoutRequest request,
         CancellationToken cancellationToken)
     {
-        var getLoanLimitResult = await _circulationRepository.GetLoanLimitAsync(
-            request.MemberId,
-            cancellationToken);
-
-        if (getLoanLimitResult.IsFailed)
-            return getLoanLimitResult.ToResult();
-
-        if (getLoanLimitResult.Value.Available == 0)
-            return new BusinessError("You have reached the limit of simultaneous loans.");
-
+        // The limit is checked by the circulation API, which knows whether the key was already used. Checking it
+        // here would refuse the retry of the checkout that used the last available loan.
         var createCheckoutResult = await _circulationRepository.CreateCheckoutAsync(
             request.MemberId,
             request.BookId,
+            request.IdempotencyKey,
             cancellationToken);
 
         return createCheckoutResult.Map(checkout =>

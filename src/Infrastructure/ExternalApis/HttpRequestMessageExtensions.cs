@@ -1,3 +1,5 @@
+using Application.Constants;
+
 namespace Infrastructure.ExternalApis;
 
 /// <summary>
@@ -5,11 +7,6 @@ namespace Infrastructure.ExternalApis;
 /// </summary>
 internal static class HttpRequestMessageExtensions
 {
-    /// <summary>
-    /// Name of the header that makes it safe to retry a non-idempotent operation.
-    /// </summary>
-    public const string IdempotencyKeyHeader = "Idempotency-Key";
-
     /// <summary>
     /// Relative path of the downstream API health check.
     /// </summary>
@@ -44,7 +41,7 @@ internal static class HttpRequestMessageExtensions
     /// otherwise, <see langword="false"/>.
     /// </returns>
     public static bool IsRetrySafe(this HttpRequestMessage request) =>
-        request.Headers.Contains(IdempotencyKeyHeader)
+        request.Headers.Contains(HttpHeaderNames.IdempotencyKey)
         || request.Method == HttpMethod.Get
         || request.Method == HttpMethod.Head
         || request.Method == HttpMethod.Put

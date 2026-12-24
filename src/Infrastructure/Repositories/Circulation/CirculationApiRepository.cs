@@ -1,9 +1,12 @@
+using Application.Constants;
+using Application.Reasons;
 using Application.Repositories;
 using Domain.Checkouts;
 using Domain.Holds;
 using Domain.Loans;
 using FluentResults;
 using Infrastructure.ExternalApis;
+using System.Net;
 using System.Net.Http.Json;
 
 namespace Infrastructure.Repositories.Circulation;
@@ -82,6 +85,7 @@ internal sealed class CirculationApiRepository : DownstreamApiRepository, ICircu
     public async Task<Result<Checkout>> CreateCheckoutAsync(
         string memberId,
         string bookId,
+        string idempotencyKey,
         CancellationToken cancellationToken)
     {
         using var request = new HttpRequestMessage(HttpMethod.Post, $"{GetBaseUri(memberId)}/checkouts")
@@ -89,10 +93,19 @@ internal sealed class CirculationApiRepository : DownstreamApiRepository, ICircu
             Content = JsonContent.Create(new { bookId })
         };
 
-        // The key lets the resilience pipeline retry the POST without duplicating the checkout.
-        request.Headers.Add(HttpRequestMessageExtensions.IdempotencyKeyHeader, Guid.NewGuid().ToString());
+        // The key lets both the app and the resilience pipeline retry the POST without duplicating the checkout.
+        request.Headers.Add(HttpHeaderNames.IdempotencyKey, idempotencyKey);
 
-        var sendResult = await SendAsync<CheckoutApiResponse>(request, cancellationToken);
+        var sendResult = await SendAsync<CheckoutApiResponse>(
+            request,
+            cancellationToken,
+            static statusCode => statusCode switch
+            {
+                HttpStatusCode.Conflict => new BusinessError("You have reached the limit of simultaneous loans."),
+                HttpStatusCode.UnprocessableEntity => new BusinessError(
+                    "This request was already used to check out another book."),
+                _ => null
+            });
 
         return sendResult.Bind(CheckoutMapper.ToDomain);
     }

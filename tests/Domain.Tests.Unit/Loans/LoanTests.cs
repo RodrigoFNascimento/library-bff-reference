@@ -61,6 +61,42 @@ public sealed class LoanTests
         Assert.Equal(new DateOnly(year: 2026, month: 3, day: 24), renewedDueDate);
     }
 
+    [Theory]
+    [InlineData(1, 0, true)]
+    [InlineData(1, 1, false)]
+    [InlineData(0, 0, false)]
+    public void WasRenewedFrom_WhenDueDatesAreCompared_ShouldRecognizeOnlyTheLastRenewal(
+        int renewalCount,
+        int daysFromPreviousDueDate,
+        bool expected)
+    {
+        // Arrange
+        var loan = CreateLoan() with
+        {
+            DueDate = _dueDate.AddDays(Loan.RenewalPeriodInDays),
+            RenewalCount = renewalCount
+        };
+
+        // Act
+        var wasRenewed = loan.WasRenewedFrom(_dueDate.AddDays(daysFromPreviousDueDate));
+
+        // Assert
+        Assert.Equal(expected, wasRenewed);
+    }
+
+    [Theory]
+    [InlineData(0, 2)]
+    [InlineData(2, 0)]
+    [InlineData(3, 0)]
+    public void RemainingRenewals_WhenRenewed_ShouldNotBeNegative(int renewalCount, int expected)
+    {
+        // Act
+        var remainingRenewals = (CreateLoan() with { RenewalCount = renewalCount }).RemainingRenewals;
+
+        // Assert
+        Assert.Equal(expected, remainingRenewals);
+    }
+
     private static Loan CreateLoan() =>
         new("loan-1", "Title", "Author", _dueDate, RenewalCount: 0, IsReservedByAnotherMember: false);
 }

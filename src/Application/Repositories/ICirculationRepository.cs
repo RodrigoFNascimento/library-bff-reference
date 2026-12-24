@@ -49,15 +49,19 @@ public interface ICirculationRepository : IHealthCheckable
         CancellationToken cancellationToken);
 
     /// <summary>
-    /// Requests the loan of a book.
+    /// Requests the loan of a book, unless the member has reached the loan limit.
     /// </summary>
     /// <param name="memberId">Member identifier.</param>
     /// <param name="bookId">Book identifier.</param>
+    /// <param name="idempotencyKey">
+    /// Key that identifies the checkout: repeating it returns the checkout already created.
+    /// </param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    /// <returns>The created checkout, or a failure.</returns>
+    /// <returns>The new checkout, or the existing one when the key is repeated; otherwise, a failure.</returns>
     Task<Result<Checkout>> CreateCheckoutAsync(
         string memberId,
         string bookId,
+        string idempotencyKey,
         CancellationToken cancellationToken);
 
     /// <summary>

@@ -27,6 +27,9 @@ app.UseStatusCodePages();
 app.UseForwardedHeaders();
 app.UseAuthentication();
 app.UseMiddleware<TelemetryEnrichmentMiddleware>();
+// Handles the exceptions of the next steps while the member and session are still in the log scope.
+// The first handler remains responsible for the previous steps.
+app.UseExceptionHandler();
 app.UseAuthorization();
 
 app.MapAuthenticationEndpoints();

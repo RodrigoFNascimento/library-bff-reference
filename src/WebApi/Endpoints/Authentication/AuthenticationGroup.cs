@@ -1,5 +1,7 @@
 using Asp.Versioning;
 using WebApi.Endpoints.Authentication.V1.Login;
+using WebApi.Endpoints.Authentication.V1.Logout;
+using WebApi.Endpoints.Authentication.V1.Refresh;
 using WebApi.Extensions;
 
 namespace WebApi.Endpoints.Authentication;
@@ -28,6 +30,8 @@ internal static class AuthenticationGroup
 
         var v1Group = group.MapToApiVersion(1, 0);
         new LoginEndpoint().MapEndpoint(v1Group);
+        new RefreshEndpoint().MapEndpoint(v1Group);
+        new LogoutEndpoint().MapEndpoint(v1Group);
 
         return app;
     }

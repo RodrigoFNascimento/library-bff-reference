@@ -1,4 +1,5 @@
 using Application.Models.Client;
+using Application.Models.Identity;
 using Application.Reasons.Security;
 using Domain.Branches;
 using Domain.Checkouts;
@@ -193,6 +194,99 @@ public sealed class ApiRepositoriesTests
 
         // Assert
         Assert.Equal(expectedCode, Assert.IsType<SecurityError>(Assert.Single(result.Errors)).FailureCode.Value);
+    }
+
+    [Fact]
+    public async Task AuthenticateMemberAsync_WhenAccepted_ShouldMapSession()
+    {
+        // Arrange
+        var (client, _) = StubHttpMessageHandler.CreateClient(
+            HttpStatusCode.OK,
+            """{"sessionId":"session-1","memberId":"1001","name":"Ana","refreshToken":"first"}""");
+
+        // Act
+        var result = await new IdentityApiRepository(client)
+            .AuthenticateMemberAsync(
+                "ana",
+                "password",
+                OperatingSystemFamily.Android,
+                TestContext.Current.CancellationToken);
+
+        // Assert
+        Assert.Equal(
+            new AuthenticatedSession("session-1", new AuthenticatedMember("1001", "Ana"), "first"),
+            result.Value);
+    }
+
+    [Fact]
+    public async Task RefreshSessionAsync_WhenAccepted_ShouldMapSessionWithNewToken()
+    {
+        // Arrange
+        var (client, handler) = StubHttpMessageHandler.CreateClient(
+            HttpStatusCode.OK,
+            """{"sessionId":"session-1","memberId":"1001","name":"Ana","refreshToken":"second"}""");
+
+        // Act
+        var result = await new IdentityApiRepository(client)
+            .RefreshSessionAsync("first", TestContext.Current.CancellationToken);
+
+        // Assert
+        Assert.Equal(
+            new AuthenticatedSession("session-1", new AuthenticatedMember("1001", "Ana"), "second"),
+            result.Value);
+        var request = Assert.Single(handler.Requests);
+        Assert.Equal(HttpMethod.Post, request.Method);
+        Assert.EndsWith("/members/sessions/refresh", request.Uri);
+        Assert.Equal("""{"refreshToken":"first"}""", request.Body);
+        Assert.False(request.HasIdempotencyKey);
+    }
+
+    [Fact]
+    public async Task RefreshSessionAsync_WhenRefused_ShouldReturnInvalidRefreshToken()
+    {
+        // Arrange
+        var (client, _) = StubHttpMessageHandler.CreateClient(HttpStatusCode.UnprocessableEntity);
+
+        // Act
+        var result = await new IdentityApiRepository(client)
+            .RefreshSessionAsync("first", TestContext.Current.CancellationToken);
+
+        // Assert
+        var error = Assert.IsType<SecurityError>(Assert.Single(result.Errors));
+        Assert.Equal(SecurityFailures.InvalidRefreshToken, error.FailureCode);
+        Assert.Equal("Your session has ended. Log in again.", error.Message);
+    }
+
+    [Fact]
+    public async Task RefreshSessionAsync_WhenApiIsUnavailable_ShouldNotReportEndedSession()
+    {
+        // Arrange
+        var (client, _) = StubHttpMessageHandler.CreateClient(HttpStatusCode.ServiceUnavailable);
+
+        // Act
+        var result = await new IdentityApiRepository(client)
+            .RefreshSessionAsync("first", TestContext.Current.CancellationToken);
+
+        // Assert
+        Assert.IsNotType<SecurityError>(Assert.Single(result.Errors));
+    }
+
+    [Fact]
+    public async Task RevokeSessionAsync_WhenAccepted_ShouldSendRefreshToken()
+    {
+        // Arrange
+        var (client, handler) = StubHttpMessageHandler.CreateClient(HttpStatusCode.NoContent);
+
+        // Act
+        var result = await new IdentityApiRepository(client)
+            .RevokeSessionAsync("first", TestContext.Current.CancellationToken);
+
+        // Assert
+        Assert.True(result.IsSuccess);
+        var request = Assert.Single(handler.Requests);
+        Assert.Equal(HttpMethod.Post, request.Method);
+        Assert.EndsWith("/members/sessions/revocation", request.Uri);
+        Assert.Equal("""{"refreshToken":"first"}""", request.Body);
     }
 
     [Fact]

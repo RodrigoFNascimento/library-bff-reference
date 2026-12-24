@@ -84,6 +84,15 @@ internal static class DependencyInjection
                     .WithExtension("code", _ => SecurityFailures.InvalidCredentials.Value));
 
             mapper
+                .WhenReason<SecurityError>(error => error.FailureCode == SecurityFailures.InvalidRefreshToken)
+                .WithHeader("WWW-Authenticate", "Bearer realm=\"api\"")
+                .Problem(p => p
+                    .WithStatus(HttpStatusCode.Unauthorized)
+                    .WithTitle("Session ended.")
+                    .WithDetail(context => context.Result.FirstReason<SecurityError>().Message)
+                    .WithExtension("code", _ => SecurityFailures.InvalidRefreshToken.Value));
+
+            mapper
                 .WhenReason<SecurityError>(error => error.FailureCode == SecurityFailures.InvalidPin)
                 .Problem(p => p
                     .WithStatus(HttpStatusCode.UnprocessableEntity)

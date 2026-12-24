@@ -1,3 +1,4 @@
+using Application.Models.Identity;
 using Bogus;
 using Domain.Loans;
 using Domain.Members;
@@ -18,6 +19,9 @@ internal static class TestData
 
     public static FakeTimeProvider CreateTimeProvider() =>
         new(new DateTimeOffset(Today, new TimeOnly(12, 0), TimeSpan.Zero));
+
+    public static AuthenticatedSession CreateSession() =>
+        new("session-1", new AuthenticatedMember(MemberId, "Ana"), "refresh-token");
 
     public static LibraryCard CreateCard() =>
         new(

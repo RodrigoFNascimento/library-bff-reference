@@ -24,7 +24,7 @@ internal sealed class MemberAuthenticator : IMemberAuthenticator
         _spanEnricher = spanEnricher;
     }
 
-    public async Task<Result<AuthenticatedMember>> AuthenticateAsync(
+    public async Task<Result<AuthenticatedSession>> AuthenticateAsync(
         string username,
         string password,
         CancellationToken cancellationToken)
@@ -46,7 +46,7 @@ internal sealed class MemberAuthenticator : IMemberAuthenticator
 
         // Value throws on failed results; ValueOrDefault does not.
         _spanEnricher.AddAuthenticationEvent(
-            authenticateMemberResult.ValueOrDefault?.MemberId,
+            authenticateMemberResult.ValueOrDefault?.Member.MemberId,
             authenticateMemberResult.IsSuccess);
 
         return authenticateMemberResult;

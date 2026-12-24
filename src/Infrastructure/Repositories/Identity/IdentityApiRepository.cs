@@ -19,7 +19,7 @@ internal sealed class IdentityApiRepository : DownstreamApiRepository, IIdentity
     {
     }
 
-    public async Task<Result<AuthenticatedMember>> AuthenticateMemberAsync(
+    public async Task<Result<AuthenticatedSession>> AuthenticateMemberAsync(
         string username,
         string password,
         OperatingSystemFamily osFamily,
@@ -35,7 +35,7 @@ internal sealed class IdentityApiRepository : DownstreamApiRepository, IIdentity
             })
         };
 
-        var sendResult = await SendAsync<AuthenticateMemberApiResponse>(
+        var sendResult = await SendAsync<MemberSessionApiResponse>(
             request,
             cancellationToken,
             static statusCode => statusCode switch
@@ -49,6 +49,46 @@ internal sealed class IdentityApiRepository : DownstreamApiRepository, IIdentity
                 _ => null
             });
 
-        return sendResult.Map(response => new AuthenticatedMember(response.MemberId, response.Name));
+        return sendResult.Map(MapSession);
     }
+
+    // Has no idempotency key on purpose: a retry would reuse the token and revoke the session.
+    public async Task<Result<AuthenticatedSession>> RefreshSessionAsync(
+        string refreshToken,
+        CancellationToken cancellationToken)
+    {
+        using var request = new HttpRequestMessage(HttpMethod.Post, "members/sessions/refresh")
+        {
+            Content = JsonContent.Create(new { refreshToken })
+        };
+
+        var sendResult = await SendAsync<MemberSessionApiResponse>(
+            request,
+            cancellationToken,
+            static statusCode => statusCode == HttpStatusCode.UnprocessableEntity
+                ? new SecurityError(
+                    "Your session has ended. Log in again.",
+                    SecurityFailures.InvalidRefreshToken)
+                : null);
+
+        return sendResult.Map(MapSession);
+    }
+
+    public async Task<Result> RevokeSessionAsync(
+        string refreshToken,
+        CancellationToken cancellationToken)
+    {
+        using var request = new HttpRequestMessage(HttpMethod.Post, "members/sessions/revocation")
+        {
+            Content = JsonContent.Create(new { refreshToken })
+        };
+
+        return await SendAsync(request, cancellationToken);
+    }
+
+    private static AuthenticatedSession MapSession(MemberSessionApiResponse response) =>
+        new(
+            response.SessionId,
+            new AuthenticatedMember(response.MemberId, response.Name),
+            response.RefreshToken);
 }

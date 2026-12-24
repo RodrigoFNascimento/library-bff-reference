@@ -9,7 +9,7 @@ This repository is a reference, not a framework. Copy what solves a problem in y
 | Four layers | You have your own rules or several integrations | Use a single project |
 | MediatR and behaviors | There are policies common to many use cases | Inject the handlers directly |
 | HTTP resilience | There are network dependencies | Remove `ExternalApis` |
-| Login endpoint | The only client is your own app | Use OAuth 2.1 with your identity provider and validate its tokens |
+| Login, refresh, and logout endpoints | The only client is your own app | Use OAuth 2.1 with your identity provider and validate its tokens |
 | JWKS | Another application validates the token | Remove the `Discovery` folders |
 | SSO | A partner needs to recognize the user | Remove the `Sso` folder, `SsoTokenIssuer`, and the `EbookPartnerSso` flag |
 | App version validation | The client is an installed app | Remove the filter |
@@ -32,5 +32,6 @@ MediatR is pinned to version 12.5.0, the last one before the change to a commerc
 - Generate new secrets and store them in a vault.
 - Provide the signing certificates.
 - Configure the trusted proxies and `AllowedHosts`.
-- Decide on *refresh tokens*, revocation, and rate limiting, which are not implemented here.
+- Define how long a session lasts in your identity API. In the simulated one, sessions do not expire.
+- Decide on access token revocation and rate limiting, which are not implemented here.
 - Review the timeouts based on the real latency of your APIs.

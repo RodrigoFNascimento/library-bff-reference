@@ -22,6 +22,7 @@ public static class SimulatorApp
             .AddProblemDetails()
             .AddSingleton<FailureSimulator>()
             .AddSingleton<LibraryData>()
+            .AddSingleton<SessionStore>()
             .AddSingleton<TokenStore>();
 
         var app = builder.Build();

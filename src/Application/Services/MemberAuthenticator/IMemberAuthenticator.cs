@@ -14,8 +14,8 @@ public interface IMemberAuthenticator
     /// <param name="username">Username.</param>
     /// <param name="password">Password.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    /// <returns>The authenticated member, or a failure.</returns>
-    Task<Result<AuthenticatedMember>> AuthenticateAsync(
+    /// <returns>The started session, or a failure.</returns>
+    Task<Result<AuthenticatedSession>> AuthenticateAsync(
         string username,
         string password,
         CancellationToken cancellationToken);

@@ -22,4 +22,10 @@ public static class SecurityFailures
     /// </summary>
     public static readonly SecurityFailureCode InvalidPin =
         new("security.invalid_pin");
+
+    /// <summary>
+    /// The refresh token is unknown, expired, revoked, or already used.
+    /// </summary>
+    public static readonly SecurityFailureCode InvalidRefreshToken =
+        new("security.invalid_refresh_token");
 }

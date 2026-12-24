@@ -29,13 +29,13 @@ public sealed class MemberAuthenticatorTests
     public async Task AuthenticateAsync_WhenCredentialsAreValid_ShouldRegisterSuccess()
     {
         // Arrange
-        ConfigureAuthentication(new AuthenticatedMember(TestData.MemberId, "Ana"));
+        ConfigureAuthentication(TestData.CreateSession());
 
         // Act
         var result = await AuthenticateAsync();
 
         // Assert
-        Assert.Equal(TestData.MemberId, result.Value.MemberId);
+        Assert.Equal(TestData.MemberId, result.Value.Member.MemberId);
         _spanEnricher.Received(1).AddAuthenticationEvent(TestData.MemberId, wasAuthenticated: true);
     }
 
@@ -73,11 +73,11 @@ public sealed class MemberAuthenticatorTests
             .AuthenticateMemberAsync(default!, default!, default, TestContext.Current.CancellationToken);
     }
 
-    private void ConfigureAuthentication(Result<AuthenticatedMember> result) =>
+    private void ConfigureAuthentication(Result<AuthenticatedSession> result) =>
         _identityRepository
             .AuthenticateMemberAsync("ana", "password", OperatingSystemFamily.Android, Arg.Any<CancellationToken>())
             .Returns(result);
 
-    private Task<Result<AuthenticatedMember>> AuthenticateAsync() =>
+    private Task<Result<AuthenticatedSession>> AuthenticateAsync() =>
         _sut.AuthenticateAsync("ana", "password", TestContext.Current.CancellationToken);
 }

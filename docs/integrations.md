@@ -30,6 +30,8 @@ The pipeline, from the outermost to the innermost layer:
 
 Only idempotent methods are retried. A `POST` is retried only with the `Idempotency-Key` header, as checkout creation does. Without it, a retry could record two loans. Token issuance is the exception, because it does not change business data.
 
+Session renewal must never receive that header: retrying it would send a refresh token that was already used, and the identity API would revoke the session.
+
 ## Cache
 
 | Data | Location | Duration |

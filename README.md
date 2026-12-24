@@ -77,7 +77,7 @@ The only registered branch is `downtown`.
 | Endpoints, validation, filters, and OpenAPI | [Endpoints](docs/endpoints.md) |
 | Expected failures without exceptions | [Error handling](docs/errors.md) |
 | HTTP integration, authentication, and resilience | [Integrations](docs/integrations.md) |
-| Login, signed JWT, SSO, and PIN | [Security](docs/security.md) |
+| Login, session renewal, signed JWT, SSO, and PIN | [Security](docs/security.md) |
 | Masked logs, traces, and health checks | [Observability](docs/observability.md) |
 | Unit, architecture, and integration tests | [Testing](docs/testing.md) |
 

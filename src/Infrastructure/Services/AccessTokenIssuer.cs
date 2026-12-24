@@ -33,7 +33,7 @@ internal sealed class AccessTokenIssuer : IAccessTokenIssuer
         _timeProvider = timeProvider;
     }
 
-    public Result<IssuedToken> Issue(AuthenticatedMember member)
+    public Result<IssuedToken> Issue(AuthenticatedMember member, string sessionId)
     {
         var getCertificateResult = _certificateProvider.GetCertificate();
 
@@ -54,7 +54,7 @@ internal sealed class AccessTokenIssuer : IAccessTokenIssuer
             Claims = new Dictionary<string, object>
             {
                 [JwtRegisteredClaimNames.Sub] = member.MemberId,
-                [JwtRegisteredClaimNames.Sid] = Guid.NewGuid().ToString(),
+                [JwtRegisteredClaimNames.Sid] = sessionId,
                 [JwtRegisteredClaimNames.Jti] = Guid.NewGuid().ToString()
             },
             SigningCredentials = new SigningCredentials(

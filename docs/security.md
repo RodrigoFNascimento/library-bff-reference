@@ -2,7 +2,7 @@
 
 ## Login
 
-The app has its own login screen. It sends the username and password to `POST /v1/authentication/login`, over HTTPS, and receives an access token, which it sends in the `Authorization: Bearer` header of the other requests. The app must keep the token in the secure storage of the platform (Keystore on Android, Keychain on iOS) and must not store the password.
+The app has its own login screen. It sends the username and password to `POST /v1/authentication/login`, over HTTPS, and receives two tokens: an access token, which it sends in the `Authorization: Bearer` header of the other requests, and a refresh token, which renews the session. The app must keep both in the secure storage of the platform (Keystore on Android, Keychain on iOS) and must not store the password.
 
 This login is meant only for the library's own app and does not follow OAuth 2.1. The reasons are in [ADR 2](adr/0002-native-login-with-asymmetric-tokens.md).
 
@@ -10,7 +10,23 @@ This login is meant only for the library's own app and does not follow OAuth 2.1
 
 The member's token is a JWT signed with RS256, in the format of RFC 9068 (`at+jwt`). It is not encrypted: do not add personal data to it. Issuer, audience, type, lifetime, and algorithm are checked on each request.
 
-There is no *refresh token* or revocation: the token is valid until it expires. A real project should evaluate both.
+The access token cannot be revoked: it is valid until it expires, even after the logout. A real project should evaluate whether its lifetime, in `Jwt:LifetimeSeconds`, is short enough.
+
+The `sid` claim identifies the session and does not change when the session is renewed.
+
+## Refresh token
+
+`POST /v1/authentication/refresh` exchanges the refresh token for a new access token and a new refresh token. It does not require an access token, which has usually expired by then.
+
+The refresh token is opaque and belongs to the identity API, which stores it, replaces it, and defines how long the session lasts. The BFF only relays it. The reasons are in [ADR 3](adr/0003-refresh-tokens-owned-by-the-identity-api.md).
+
+Each refresh token can be used only once. Sending a used token again revokes the session, because it may have been stolen. The app must therefore:
+
+1. Replace the stored refresh token as soon as it receives the response.
+2. Send only one renewal at a time, and make the other requests wait for it.
+3. Show the login screen when it receives `401` with the code `security.invalid_refresh_token`. Other failures, such as `500`, do not mean that the session has ended.
+
+`POST /v1/authentication/logout` revokes the session. It returns `204` even when the token is unknown, so the app can repeat it without risk. The app must also delete both tokens from the device.
 
 ### Validating the token in another application
 
@@ -24,7 +40,7 @@ The public key is in `/.well-known/jwks.json`, in the format of RFC 7517. The ap
 
 `Jwt:SigningCertificate` accepts the same options as the SSO certificate, but use a different certificate for each one. All instances must share it. With `UseEphemeral`, the key changes on each run and the tokens already issued stop being valid.
 
-Only one key is published at a time. Replacing the certificate therefore invalidates the tokens in use, and the members must log in again.
+Only one key is published at a time. Replacing the certificate therefore invalidates the access tokens in use, and the app must renew the sessions.
 
 ## SSO
 

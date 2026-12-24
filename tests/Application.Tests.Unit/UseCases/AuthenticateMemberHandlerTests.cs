@@ -10,25 +10,27 @@ namespace Application.Tests.Unit.UseCases;
 
 public sealed class AuthenticateMemberHandlerTests
 {
-    private static readonly AuthenticatedMember _member = new(TestData.MemberId, "Ana");
+    private static readonly AuthenticatedSession _session = TestData.CreateSession();
     private readonly IAccessTokenIssuer _accessTokenIssuer = Substitute.For<IAccessTokenIssuer>();
     private readonly IMemberAuthenticator _memberAuthenticator = Substitute.For<IMemberAuthenticator>();
 
     [Fact]
-    public async Task Handle_WhenMemberIsAuthenticated_ShouldIssueToken()
+    public async Task Handle_WhenMemberIsAuthenticated_ShouldReturnBothTokens()
     {
         // Arrange
         var issuedAt = TestData.CreateTimeProvider().GetUtcNow();
-        ConfigureAuthentication(_member);
+        ConfigureAuthentication(_session);
         _accessTokenIssuer
-            .Issue(_member)
+            .Issue(_session.Member, _session.SessionId)
             .Returns(new IssuedToken("token", issuedAt, 60));
 
         // Act
         var result = await HandleAsync();
 
         // Assert
-        Assert.Equal(new AuthenticateMemberResponse("token", "Bearer", issuedAt, 60), result.Value);
+        Assert.Equal(
+            new AuthenticateMemberResponse("token", "Bearer", issuedAt, 60, _session.RefreshToken),
+            result.Value);
     }
 
     [Fact]
@@ -51,9 +53,9 @@ public sealed class AuthenticateMemberHandlerTests
     {
         // Arrange
         var error = new Error("certificate");
-        ConfigureAuthentication(_member);
+        ConfigureAuthentication(_session);
         _accessTokenIssuer
-            .Issue(_member)
+            .Issue(_session.Member, _session.SessionId)
             .Returns(error);
 
         // Act
@@ -63,7 +65,7 @@ public sealed class AuthenticateMemberHandlerTests
         Assert.Same(error, Assert.Single(result.Errors));
     }
 
-    private void ConfigureAuthentication(Result<AuthenticatedMember> result) =>
+    private void ConfigureAuthentication(Result<AuthenticatedSession> result) =>
         _memberAuthenticator
             .AuthenticateAsync("ana", "password", Arg.Any<CancellationToken>())
             .Returns(result);

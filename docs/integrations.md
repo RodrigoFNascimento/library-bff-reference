@@ -40,7 +40,10 @@ Health checks use a separate circuit breaker and are not retried. If they shared
 | --- | --- | --- |
 | Application token | Distributed cache | Token lifetime minus 10 s |
 | Branch opening hours | Distributed cache | 10 min |
+| Minimum app versions | Memory of the instance | 5 min; the last known ones are kept during an outage |
 | Health of each downstream API | Memory of the instance | 5 s |
+
+The minimum app versions are checked on login, session renewal, logout, and loan operations, so an outage of the app management API would block all of them. While it lasts, the BFF uses the last known versions, logs a warning, and tries again every 30 seconds. An instance that has just started knows no version and fails until the API responds.
 
 In development, `Cache:Provider` is `Memory`. With more than one instance, use `Redis`. If Redis becomes unavailable, the operations that depend on the cache fail.
 

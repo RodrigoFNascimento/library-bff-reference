@@ -1,6 +1,8 @@
 using Application.Models.Client;
 using Application.Providers;
+using Application.Reasons;
 using Application.Services.ClientVersion;
+using FluentResults;
 using FluentResults.HttpMapping.Execution;
 
 namespace WebApi.Filters.EndpointFilters;
@@ -41,10 +43,27 @@ internal sealed class ClientVersionValidationFilter : IEndpointFilter
         if (checkResult.IsSuccess)
             return await next(context);
 
-        _logger.LogWarning(
-            "App version not validated: {ErrorMessage}",
-            checkResult.Errors[0].Message);
+        LogFailure(checkResult.Errors[0]);
 
         return _httpResultMapper.Map(checkResult);
+    }
+
+    private void LogFailure(IError error)
+    {
+        var level = error is BusinessError or ClientUpgradeRequiredError or ValidationError
+            ? LogLevel.Warning
+            : LogLevel.Error;
+
+        if (!_logger.IsEnabled(level))
+            return;
+
+        var cause = error.Reasons.Count > 0 ? error.Reasons[0] : null;
+
+        _logger.Log(
+            level,
+            (cause as ExceptionalError)?.Exception,
+            "App version not validated: {ErrorMessage} Cause: {ErrorCause}",
+            error.Message,
+            cause?.Message);
     }
 }

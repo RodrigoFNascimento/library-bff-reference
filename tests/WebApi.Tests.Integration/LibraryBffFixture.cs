@@ -51,26 +51,25 @@ public sealed class LibraryBffFixture : WebApplicationFactory<LoginRequest>, IAs
     /// Feature flag to disable, in a separate instance of the BFF; <see langword="null"/> to use the shared one.
     /// </param>
     /// <returns>The HTTP client.</returns>
-    public async Task<HttpClient> CreateMemberClientAsync(string username, string? disabledFeature = null)
-    {
-        var client = disabledFeature is null
-            ? CreateAppClient()
-            : AddAppHeaders(CreateFactoryWithout(disabledFeature).CreateClient());
-        var member = _simulator.Services
-            .GetRequiredService<LibraryData>()
-            .Members
-            .Single(member => member.Username == username);
-        var response = await client.PostAsJsonAsync(
-            "/v1/authentication/login",
-            new { username, password = member.Password },
-            TestContext.Current.CancellationToken);
-        response.EnsureSuccessStatusCode();
-        var body = await response.Content.ReadFromJsonAsync<JsonElement>(TestContext.Current.CancellationToken);
-        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue(
-            "Bearer",
-            body.GetProperty("access_token").GetString());
+    public Task<HttpClient> CreateMemberClientAsync(string username, string? disabledFeature = null) =>
+        disabledFeature is null
+            ? LogInAsync(CreateAppClient(), username)
+            : CreateMemberClientAsync(
+                username,
+                builder => builder.UseSetting($"FeatureManagement:{disabledFeature}", "false"));
 
-        return client;
+    /// <summary>
+    /// Creates an authenticated client for a separate instance of the BFF.
+    /// </summary>
+    /// <param name="username">Simulated API user.</param>
+    /// <param name="configure">Changes the configuration or the services of the separate instance.</param>
+    /// <returns>The HTTP client.</returns>
+    public Task<HttpClient> CreateMemberClientAsync(string username, Action<IWebHostBuilder> configure)
+    {
+        // The fixture disposes the factories created from it.
+        var client = WithWebHostBuilder(configure).CreateClient();
+
+        return LogInAsync(AddAppHeaders(client), username);
     }
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
@@ -100,7 +99,22 @@ public sealed class LibraryBffFixture : WebApplicationFactory<LoginRequest>, IAs
         return client;
     }
 
-    // The fixture disposes the factories created from it.
-    private WebApplicationFactory<LoginRequest> CreateFactoryWithout(string feature) =>
-        WithWebHostBuilder(builder => builder.UseSetting($"FeatureManagement:{feature}", "false"));
+    private async Task<HttpClient> LogInAsync(HttpClient client, string username)
+    {
+        var member = _simulator.Services
+            .GetRequiredService<LibraryData>()
+            .Members
+            .Single(member => member.Username == username);
+        var response = await client.PostAsJsonAsync(
+            "/v1/authentication/login",
+            new { username, password = member.Password },
+            TestContext.Current.CancellationToken);
+        response.EnsureSuccessStatusCode();
+        var body = await response.Content.ReadFromJsonAsync<JsonElement>(TestContext.Current.CancellationToken);
+        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue(
+            "Bearer",
+            body.GetProperty("access_token").GetString());
+
+        return client;
+    }
 }

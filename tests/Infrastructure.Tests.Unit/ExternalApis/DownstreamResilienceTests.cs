@@ -3,6 +3,7 @@ using Infrastructure.ExternalApis;
 using Infrastructure.Settings;
 using Microsoft.Extensions.DependencyInjection;
 using NSubstitute;
+using Polly.CircuitBreaker;
 using System.Net;
 
 namespace Infrastructure.Tests.Unit.ExternalApis;
@@ -107,6 +108,53 @@ public sealed class DownstreamResilienceTests
 
         // Assert
         Assert.Equal(["cached-token", "cached-token"], handler.Requests.Select(request => request.Token));
+    }
+
+    [Fact]
+    public async Task Send_WhenHealthChecksKeepFailing_ShouldNotOpenTheCircuitOfOtherRequests()
+    {
+        // Arrange
+        const int HealthChecks = 5;
+        var handler = new StubHttpMessageHandler(attempt => new HttpResponseMessage(
+            attempt <= HealthChecks ? HttpStatusCode.ServiceUnavailable : HttpStatusCode.OK));
+        await using var provider = CreateProvider(handler, settings =>
+            settings.Resilience.CircuitBreaker.MinimumThroughput = HealthChecks);
+        var client = CreateClient(provider);
+
+        for (var i = 0; i < HealthChecks; i++)
+        {
+            var healthCheck = new HttpRequestMessage(HttpMethod.Get, "health");
+            healthCheck.MarkAsHealthCheck();
+            await client.SendAsync(healthCheck, TestContext.Current.CancellationToken);
+        }
+
+        // Act
+        var response = await client.GetAsync("books", TestContext.Current.CancellationToken);
+
+        // Assert
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task Send_WhenOtherRequestsKeepFailing_ShouldOpenTheCircuit()
+    {
+        // Arrange
+        const int Failures = 5;
+        var handler = CreateHandler(HttpStatusCode.ServiceUnavailable);
+        await using var provider = CreateProvider(handler, settings =>
+            settings.Resilience.CircuitBreaker.MinimumThroughput = Failures);
+        var client = CreateClient(provider);
+
+        for (var i = 0; i < Failures; i++)
+            await client.PostAsync("books", content: null, TestContext.Current.CancellationToken);
+
+        // Act
+        var exception = await Record.ExceptionAsync(() =>
+            client.PostAsync("books", content: null, TestContext.Current.CancellationToken));
+
+        // Assert
+        Assert.IsType<BrokenCircuitException>(exception);
+        Assert.Equal(Failures, handler.Requests.Count);
     }
 
     [Theory]

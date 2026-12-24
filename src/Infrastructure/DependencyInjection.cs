@@ -69,6 +69,7 @@ public static class DependencyInjection
         services.AddFeatureManagement(configuration.GetSection("FeatureManagement"));
 
         services
+            .AddMemoryCache()
             .AddHttpContextAccessor()
             .AddSingleton<IAccessTokenIssuer, AccessTokenIssuer>()
             .AddSingleton<ICryptographyService, CryptographyService>()

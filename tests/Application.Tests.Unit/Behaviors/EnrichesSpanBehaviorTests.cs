@@ -33,7 +33,7 @@ public sealed class EnrichesSpanBehaviorTests
         _spanEnricher.DidNotReceive().SetSuccessStatus();
     }
 
-    private Task HandleAsync(Error error) =>
+    private Task<Result<GetOpeningHoursResponse>> HandleAsync(Error error) =>
         new EnrichesSpanBehavior<GetOpeningHoursRequest, Result<GetOpeningHoursResponse>>(_spanEnricher).Handle(
             new GetOpeningHoursRequest("downtown"),
             _ => Task.FromResult(Result.Fail<GetOpeningHoursResponse>(error)),

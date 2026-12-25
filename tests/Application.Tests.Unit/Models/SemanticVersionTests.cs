@@ -40,11 +40,24 @@ public sealed class SemanticVersionTests
     public void CompareTo_WhenVersionIsNewer_ShouldCompareNumerically(string newer, string older)
     {
         // Arrange
-        SemanticVersion.TryParse(newer, out var newerVersion);
-        SemanticVersion.TryParse(older, out var olderVersion);
+        Assert.True(SemanticVersion.TryParse(newer, out var newerVersion));
+        Assert.True(SemanticVersion.TryParse(older, out var olderVersion));
 
         // Assert
         Assert.True(newerVersion!.CompareTo(olderVersion) > 0);
         Assert.True(olderVersion!.CompareTo(newerVersion) < 0);
+    }
+
+    [Fact]
+    public void CompareTo_WhenOtherIsNull_ShouldBeGreater()
+    {
+        // Arrange
+        Assert.True(SemanticVersion.TryParse("1.0.0", out var version));
+
+        // Act
+        var comparison = version!.CompareTo(null);
+
+        // Assert
+        Assert.True(comparison > 0);
     }
 }

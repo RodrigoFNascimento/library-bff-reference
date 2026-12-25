@@ -1,0 +1,14 @@
+root = true
+
+[*.cs]
+
+# Namespaces are file-scoped.
+csharp_style_namespace_declarations = file_scoped
+dotnet_diagnostic.IDE0161.severity = warning
+
+# Unused using directives fail the format check in continuous integration.
+dotnet_diagnostic.IDE0005.severity = warning
+
+# The repository uses explicit constructors instead of primary constructors.
+csharp_style_prefer_primary_constructors = false
+dotnet_diagnostic.IDE0290.severity = none

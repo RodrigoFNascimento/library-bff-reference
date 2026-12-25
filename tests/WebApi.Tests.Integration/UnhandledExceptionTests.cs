@@ -2,8 +2,6 @@ using Application.Repositories;
 using Domain.Branches;
 using FluentResults;
 using Microsoft.AspNetCore.TestHost;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Logging;
 using System.Net;
 using WebApi.Handlers;
 

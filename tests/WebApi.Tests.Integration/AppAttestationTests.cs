@@ -1,8 +1,6 @@
 using Infrastructure.Services;
-using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.Options;
 using System.Net;
-using System.Net.Http.Json;
 using System.Text.Json;
 
 namespace WebApi.Tests.Integration;

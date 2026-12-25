@@ -1,6 +1,4 @@
-using Microsoft.AspNetCore.Hosting;
 using System.Net;
-using System.Net.Http.Json;
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 using System.Text.Json;

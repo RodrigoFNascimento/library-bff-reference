@@ -16,7 +16,8 @@ internal static class DiscoveryGroup
     {
         var group = app.MapGroup(".well-known")
             .WithTags("Discovery")
-            .ProducesProblem(StatusCodes.Status500InternalServerError);
+            .ProducesProblem(StatusCodes.Status500InternalServerError)
+            .AllowAnonymous();
 
         new GetJwksEndpoint().MapEndpoint(group);
 

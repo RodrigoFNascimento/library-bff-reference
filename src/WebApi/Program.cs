@@ -42,12 +42,12 @@ app.MapHealthEndpoints();
 
 if (app.Environment.IsDevelopment() || app.Environment.IsStaging())
 {
-    app.MapOpenApi().WithDocumentPerVersion();
-    app.UseSwaggerUI(options =>
+    app.MapOpenApi().WithDocumentPerVersion().AllowAnonymous();
+    app.MapSwaggerUI("swagger", options =>
     {
         foreach (var description in app.DescribeApiVersions())
             options.SwaggerEndpoint($"/openapi/{description.GroupName}.json", description.GroupName);
-    });
+    }).AllowAnonymous();
 }
 
 await app.RunAsync();

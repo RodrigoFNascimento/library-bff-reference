@@ -41,6 +41,12 @@ The format is validated by attributes, with ASP.NET Core's native validation. In
 
 Rules that depend on data, such as the renewal limit, belong to the use case.
 
+## Authorization
+
+Every endpoint requires a token, even when its group does not call `RequireAuthorization()`. To make one public, call `AllowAnonymous()` and add it to the list in `Endpoint_WhenNotListedAsPublic_ShouldRequireToken`, so that the choice appears in the review.
+
+The same policy applies to addresses that do not exist: without a token, they receive `401` instead of `404`.
+
 ## App version
 
 Groups with `RequireClientVersionValidation()` require `Client-Platform` and `Client-Version`. Missing or invalid headers receive `400`, unsupported platforms receive `422`, and old versions receive `426` and the `Minimum-Version` header. The method also adds these responses to the OpenAPI document.

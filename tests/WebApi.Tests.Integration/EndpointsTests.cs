@@ -1,4 +1,7 @@
 using Infrastructure.Services;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Routing;
+using Microsoft.Extensions.DependencyInjection;
 using SimulatedApis;
 using System.Net;
 using System.Net.Http.Json;
@@ -39,6 +42,63 @@ public sealed class EndpointsTests
 
         // Assert
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+    }
+
+    [Fact]
+    public void Endpoint_WhenNotListedAsPublic_ShouldRequireToken()
+    {
+        // Act
+        var publicRoutes = _fixture.Services
+            .GetRequiredService<EndpointDataSource>()
+            .Endpoints
+            .OfType<RouteEndpoint>()
+            .Where(endpoint => endpoint.Metadata.GetMetadata<IAllowAnonymous>() is not null)
+            .Select(endpoint => $"/{endpoint.RoutePattern.RawText?.TrimStart('/')}")
+            .Where(route => !route.StartsWith("/swagger", StringComparison.Ordinal))
+            .Order(StringComparer.Ordinal);
+
+        // Assert
+        Assert.Equal(
+            [
+                "/.well-known/jwks.json",
+                "/alive",
+                "/health",
+                "/openapi/{documentName}.json",
+                "/v{version:apiVersion}/authentication/login",
+                "/v{version:apiVersion}/authentication/logout",
+                "/v{version:apiVersion}/authentication/refresh"
+            ],
+            publicRoutes);
+    }
+
+    [Fact]
+    public async Task Endpoint_WhenItDoesNotDefineAPolicy_ShouldRequireToken()
+    {
+        // Act
+        var policy = await _fixture.Services
+            .GetRequiredService<IAuthorizationPolicyProvider>()
+            .GetFallbackPolicyAsync();
+        var response = await _fixture.CreateClient().GetAsync("/unknown", CancellationToken);
+
+        // Assert
+        Assert.NotNull(policy);
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+    }
+
+    [Theory]
+    [InlineData("/v1/authentication/login", false)]
+    [InlineData("/v1/loans/checkouts", true)]
+    public async Task OpenApi_WhenEndpointIsNotPublic_ShouldDocumentTheToken(string path, bool requiresToken)
+    {
+        // Act
+        var document = await ReadAsync(await _fixture.CreateClient().GetAsync("/openapi/v1.json", CancellationToken));
+
+        // Assert
+        var operation = document
+            .GetProperty("paths")
+            .GetProperty(path)
+            .GetProperty("post");
+        Assert.Equal(requiresToken, operation.TryGetProperty("security", out _));
     }
 
     [Fact]

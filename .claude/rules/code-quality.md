@@ -21,6 +21,6 @@ paths:
   semantics before replacing it, because an expression with an interface target type may use another implementation.
   Declare the target type when necessary and keep explicit materialization when the behavior requires it.
 - In generic method calls, omit explicit type arguments when the compiler can infer them without changing the overload or the behavior. For example, in `IsAuthenticated().Returns(_ => throw new InvalidOperationException())`, the `bool` return type of `IsAuthenticated()` allows the type of `Returns` to be inferred. Keep them when they are needed to resolve the call or select the intended overload.
-- When creating or changing C# files, do not leave unnecessary `using` directives; check for and remove unused imports, including those already covered by global or implicit usings.
+- When creating or changing C# files, do not leave unnecessary `using` directives; `dotnet format` reports them as `IDE0005`, including those already covered by global or implicit usings.
 - In type aliases and `using` directives, omit `global::` when the qualified name resolves unambiguously; use it only when needed to disambiguate the global namespace.
 - Preserve abstract types in port and API contracts when they define a boundary between layers.

@@ -16,6 +16,13 @@ updates:
       - dependency-name: "Microsoft.Extensions.*"
         update-types:
           - version-update:semver-major
+      # The major versions of these packages bring the Microsoft.Extensions packages of the same .NET version.
+      - dependency-name: "Serilog.Extensions.*"
+        update-types:
+          - version-update:semver-major
+      - dependency-name: "Serilog.Settings.Configuration"
+        update-types:
+          - version-update:semver-major
     groups:
       # The version of aspire.cli, in dotnet-tools.json, must be changed by hand in the same pull request.
       aspire:

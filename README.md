@@ -111,3 +111,7 @@ tests                 One test project per layer, plus architecture and integrat
 ## Language
 
 Everything is written in English: code, routes, JSON fields, messages, and documentation. The [glossary](GLOSSARY.md) defines the domain terms.
+
+## License
+
+Use this repository for anything you want, with or without credit, under the [MIT-0 license](LICENSE). The third-party skills in `.claude/skills` keep their own licenses, listed in their [index](.claude/skills/README.md#licenses).

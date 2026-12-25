@@ -17,7 +17,7 @@ This repository is a reference, not a framework. Copy what solves a problem in y
 | Redis | There is more than one instance | Use the in-memory cache |
 | Aspire | You want to start all the pieces together and see their telemetry locally | Remove `tools/AppHost`, `aspire.config.json`, and the `aspire.cli` tool |
 
-MediatR is pinned to version 12.5.0, the last one before the change to a commercial license. Evaluate the license before updating.
+MediatR is pinned to version 12.5.0, the last one before the change to a commercial license. Evaluate the license before updating. Dependabot also ignores the later versions, in [`dependabot.yml`](../.github/dependabot.yml).
 
 ## Replacing the domain
 

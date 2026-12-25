@@ -42,3 +42,23 @@ jobs:
 
       - name: Check the format
         run: dotnet format LibraryBff.slnx --no-restore --verify-no-changes
+
+  docker:
+    name: Build image (${{ matrix.project }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        project:
+          - src/WebApi
+          - tools/SimulatedApis
+
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Build the image
+        run: docker build --file ${{ matrix.project }}/Dockerfile .

@@ -1,6 +1,6 @@
+using Application.Messaging;
 using Application.UseCases.Checkouts.GetCheckout;
 using FluentResults.HttpMapping.Execution;
-using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using System.Security.Claims;
 using WebApi.Extensions;

@@ -1,6 +1,6 @@
+using Application.Messaging;
 using Application.UseCases.Discovery.GetSigningKeys;
 using FluentResults.HttpMapping.Execution;
-using MediatR;
 
 namespace WebApi.Endpoints.Discovery.GetJwks;
 

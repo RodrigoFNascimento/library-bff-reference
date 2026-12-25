@@ -1,7 +1,7 @@
+using Application.Messaging;
 using Application.Services.Cryptography;
 using Application.Services.SsoTokenIssuer;
 using FluentResults;
-using MediatR;
 
 namespace Application.UseCases.Sso.IssueEbookPartnerToken;
 

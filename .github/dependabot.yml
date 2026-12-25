@@ -6,8 +6,6 @@ updates:
     schedule:
       interval: monthly
     ignore:
-      # The later versions have a commercial license.
-      - dependency-name: MediatR
       # These packages follow the version of .NET, which changes in the whole solution at once.
       - dependency-name: "Microsoft.AspNetCore.*"
         update-types:

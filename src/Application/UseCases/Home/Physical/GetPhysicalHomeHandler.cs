@@ -1,9 +1,9 @@
+using Application.Messaging;
 using Application.Repositories;
 using Application.Services;
 using Application.Services.LibraryCards;
 using Domain.Loans;
 using FluentResults;
-using MediatR;
 using Microsoft.Extensions.Logging;
 
 namespace Application.UseCases.Home.Physical;

@@ -82,7 +82,7 @@ The only registered branch is `downtown`.
 | Topic | Where to look |
 | --- | --- |
 | Layers and dependency rules | [Architecture](docs/architecture.md) |
-| Use cases with MediatR and behaviors | [Use cases](docs/use-cases.md) |
+| Use cases with a request dispatcher and behaviors | [Use cases](docs/use-cases.md) |
 | Endpoints, validation, filters, and OpenAPI | [Endpoints](docs/endpoints.md) |
 | Expected failures without exceptions | [Error handling](docs/errors.md) |
 | HTTP integration, authentication, and resilience | [Integrations](docs/integrations.md) |

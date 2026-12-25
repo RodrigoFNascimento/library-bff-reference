@@ -1,9 +1,9 @@
+using Application.Messaging;
 using Application.Reasons;
 using Application.Repositories;
 using Application.Services;
 using Domain.Loans;
 using FluentResults;
-using MediatR;
 
 namespace Application.UseCases.Loans.RenewLoan;
 

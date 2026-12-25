@@ -1,6 +1,6 @@
+using Application.Messaging;
 using Application.UseCases.Branches.GetOpeningHours;
 using FluentResults.HttpMapping.Execution;
-using MediatR;
 using Microsoft.AspNetCore.Mvc;
 
 namespace WebApi.Endpoints.Branches.V1.GetOpeningHours;

@@ -1,6 +1,6 @@
+using Application.Messaging;
 using Application.UseCases.Home.Physical;
 using FluentResults.HttpMapping.Execution;
-using MediatR;
 using System.Security.Claims;
 using WebApi.Extensions;
 

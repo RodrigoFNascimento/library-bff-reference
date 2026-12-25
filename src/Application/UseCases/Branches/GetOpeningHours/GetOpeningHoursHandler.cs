@@ -1,6 +1,6 @@
+using Application.Messaging;
 using Application.Repositories;
 using FluentResults;
-using MediatR;
 
 namespace Application.UseCases.Branches.GetOpeningHours;
 

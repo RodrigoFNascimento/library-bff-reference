@@ -1,7 +1,7 @@
+using Application.Messaging;
 using Application.RequestPolicies;
 using Application.Services.PinValidation;
 using FluentResults;
-using MediatR;
 
 namespace Application.Behaviors;
 

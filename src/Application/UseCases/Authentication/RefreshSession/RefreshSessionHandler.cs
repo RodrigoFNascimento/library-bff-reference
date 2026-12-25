@@ -1,7 +1,7 @@
+using Application.Messaging;
 using Application.Repositories;
 using Application.Services.AccessTokenIssuer;
 using FluentResults;
-using MediatR;
 
 namespace Application.UseCases.Authentication.RefreshSession;
 

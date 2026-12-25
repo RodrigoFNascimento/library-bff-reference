@@ -1,7 +1,7 @@
+using Application.Messaging;
 using Application.Services.AccessTokenIssuer;
 using Application.Services.MemberAuthenticator;
 using FluentResults;
-using MediatR;
 
 namespace Application.UseCases.Authentication.AuthenticateMember;
 

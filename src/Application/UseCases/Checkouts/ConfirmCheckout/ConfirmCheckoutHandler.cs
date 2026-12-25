@@ -1,7 +1,7 @@
+using Application.Messaging;
 using Application.Reasons;
 using Application.Repositories;
 using FluentResults;
-using MediatR;
 
 namespace Application.UseCases.Checkouts.ConfirmCheckout;
 

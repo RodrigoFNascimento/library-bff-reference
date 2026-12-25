@@ -94,7 +94,7 @@ To use this repository as a starting point, follow the [adaptation guide](docs/a
 
 ## Claude Code
 
-The repository is configured for [Claude Code](https://code.claude.com/docs): [`CLAUDE.md`](CLAUDE.md) gathers the general guidance, [`.claude/rules`](.claude/rules) contains rules applied according to the file being edited, and [`.claude/skills`](.claude/skills/README.md) contains skills for specific tasks. Most of them are the repository's own; the index lists the origin and license of the others.
+The repository is configured for [Claude Code](https://code.claude.com/docs): [`CLAUDE.md`](CLAUDE.md) gathers the general guidance, [`.claude/rules`](.claude/rules) contains rules applied according to the file being edited, and [`.claude/skills`](.claude/skills/README.md) contains skills for specific tasks. Most of them are the repository's own; the index lists the origin and license of the others. [`.claude/settings.json`](.claude/settings.json) allows the build, test, and format commands without a prompt and blocks reading local secrets.
 
 ## Structure
 

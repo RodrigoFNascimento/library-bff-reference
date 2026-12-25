@@ -17,12 +17,12 @@ internal static class HealthEndpoints
         app.MapHealthChecks("/health", new HealthCheckOptions
         {
             Predicate = static check => check.Tags.Contains("ready")
-        });
+        }).AllowAnonymous();
 
         app.MapHealthChecks("/alive", new HealthCheckOptions
         {
             Predicate = static check => check.Tags.Contains("live")
-        });
+        }).AllowAnonymous();
 
         return app;
     }

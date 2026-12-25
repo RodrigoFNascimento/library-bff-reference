@@ -26,6 +26,7 @@ internal static class AuthenticationGroup
             .WithApiVersionSet(apiVersionSet)
             .WithTags("Authentication")
             .ProducesProblem(StatusCodes.Status500InternalServerError)
+            .AllowAnonymous()
             .RequireClientVersionValidation();
 
         var v1Group = group.MapToApiVersion(1, 0);

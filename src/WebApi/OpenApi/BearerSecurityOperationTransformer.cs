@@ -6,7 +6,7 @@ using Microsoft.OpenApi;
 namespace WebApi.OpenApi;
 
 /// <summary>
-/// Requires the Bearer scheme only in operations that need authorization.
+/// Requires the Bearer scheme in every operation that is not public.
 /// </summary>
 internal sealed class BearerSecurityOperationTransformer : IOpenApiOperationTransformer
 {
@@ -15,7 +15,7 @@ internal sealed class BearerSecurityOperationTransformer : IOpenApiOperationTran
         OpenApiOperationTransformerContext context,
         CancellationToken cancellationToken)
     {
-        if (context.Description.ActionDescriptor.EndpointMetadata.OfType<IAuthorizeData>().Any())
+        if (!context.Description.ActionDescriptor.EndpointMetadata.OfType<IAllowAnonymous>().Any())
         {
             operation.Security ??= [];
             operation.Security.Add(new OpenApiSecurityRequirement

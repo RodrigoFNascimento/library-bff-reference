@@ -149,8 +149,9 @@ public static class DependencyInjection
                 };
             });
 
+        // An endpoint that does not define its own policy requires a token. Public ones use AllowAnonymous.
         services
-            .AddAuthorization()
+            .AddAuthorization(options => options.FallbackPolicy = options.DefaultPolicy)
             .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             .AddJwtBearer();
 

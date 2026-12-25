@@ -8,6 +8,16 @@ updates:
     ignore:
       # The later versions have a commercial license.
       - dependency-name: MediatR
+      # These packages follow the version of .NET, which changes in the whole solution at once.
+      - dependency-name: "Microsoft.AspNetCore.*"
+        update-types:
+          - version-update:semver-major
+      - dependency-name: "Microsoft.Bcl.*"
+        update-types:
+          - version-update:semver-major
+      - dependency-name: "Microsoft.Extensions.*"
+        update-types:
+          - version-update:semver-major
     groups:
       # The version of aspire.cli, in dotnet-tools.json, must be changed by hand in the same pull request.
       aspire:

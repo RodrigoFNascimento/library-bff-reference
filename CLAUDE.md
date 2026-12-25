@@ -59,6 +59,7 @@ Write everything in English: code, routes, JSON fields, messages, comments, docu
 - Preserve the dependency direction: `WebApi` adapts HTTP, `Application` coordinates use cases, `Domain` contains the core rules, and `Infrastructure` implements external integrations.
 - Keep business rules out of endpoints and HTTP handlers. Keep calls to external services in `Infrastructure`, using the existing contracts.
 - Follow the established patterns, libraries, and conventions. Prefer focused changes and avoid unnecessary abstractions or dependencies.
+- Do not add dependencies whose current versions require a commercial license, and do not pin the last free version of one as a workaround: someone may update it later. Prefer an alternative with a permissive license or, when only a small part is needed, the repository's own code.
 - For DTOs in any layer, follow the conventions in [`csharp-classes.md`](.claude/rules/csharp-classes.md).
 - For regular expression patterns known at compile time, use `[GeneratedRegex]`; follow `docs/regex-conventions.md` for the rationale and for dynamic cases.
 - Log each failure exactly once, at the point where the flow decides how to handle it. When a handler propagates a failed `Result`, let `LoggingBehavior` log it and do not add redundant local logs. Log failures that are recovered or consumed without propagation at the point of handling; before removing or moving a log, trace the flow to the effective log entry.

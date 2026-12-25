@@ -25,7 +25,7 @@ Compiler warnings are treated as errors, except for NuGet vulnerability alerts, 
 - Public and internal types and members have XML documentation. Interface implementations do not repeat the contract's documentation.
 - Comments explain the reason for a decision, not what the code does.
 - Expected failures are returned as `Result`. Exceptions are for defects.
-- Tests follow `Method_WhenCondition_ShouldResult` and the Arrange, Act, and Assert markers.
+- Tests follow `Subject_WhenCondition_ShouldResult` and the Arrange, Act, and Assert markers.
 
 The detailed rules are in [`CLAUDE.md`](CLAUDE.md) and [`.claude/rules`](.claude/rules), in the format read by Claude Code. The [skills](.claude/skills/README.md) guide specific tasks, such as adding an operation or integrating a new API. The code style that tools can check is in [`.editorconfig`](.editorconfig).
 

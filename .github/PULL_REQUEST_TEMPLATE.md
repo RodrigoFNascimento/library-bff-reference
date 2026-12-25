@@ -3,6 +3,16 @@ Fill in the sections below the comments. The comments do not appear in the publi
 Remove the optional sections that do not apply.
 -->
 
+## Reason
+
+<!--
+Explain why the change is necessary and what the impact is for users or developers.
+
+Example:
+
+The generic error does not tell the member what to do and leads to new attempts that will never succeed.
+-->
+
 ## Current behavior
 
 <!--
@@ -30,6 +40,7 @@ Optional when the application behavior does not change.
 
 Describe how the application behaves on the source branch.
 Highlight changed business rules, flows, and contracts.
+If the HTTP contract changes, state whether published versions of the app keep working.
 
 Example:
 
@@ -44,16 +55,6 @@ And the due date is not changed
 ```
 -->
 
-## Reason
-
-<!--
-Explain why the change is necessary and what the impact is for users or developers.
-
-Example:
-
-The generic error does not tell the member what to do and leads to new attempts that will never succeed.
--->
-
 ## Technical description
 
 <!--
@@ -64,16 +65,6 @@ Example:
 - Added `Loan.GetRenewalRefusal`, which identifies the reason for the refusal.
 - Changed `RenewLoanHandler` to return `BusinessError` before calling the circulation API.
 - Documented status 422 in `POST /v1/loans/{loanId}/renewal`.
--->
-
-## Responsible team
-
-<!--
-Optional in projects maintained by a single team.
-
-State the team responsible for the code or for this pull request.
-
-Example: Loans Team
 -->
 
 ## Related task
@@ -96,7 +87,8 @@ List the tests performed, the commands, and the results. Include evidence when i
 Example:
 
 - [x] **Unit:** `LoanTests` and `RenewLoanHandlerTests` cover on-time, overdue, and reserved loans.
-- [x] **Integration:** `dotnet test` run on the solution, with no failures.
+- [x] **Integration:** `EndpointsTests` covers the status 422 of an overdue loan.
+- [x] **Complete solution:** `dotnet test LibraryBff.slnx`, with no failures.
 - [x] **Manual:** "Renew a loan" request from `requests.http`, with loan `loan-2`.
 -->
 
@@ -110,5 +102,5 @@ Report anything that affects the review or the deployment: environment variables
 Example:
 
 - **Configuration:** set `Jwt__SigningCertificate__FilePath` in the environment before deploying.
-- **Feature flag:** the validation depends on `PinValidation`.
+- **Feature flag:** keep `PinValidation` enabled. Disabling it skips the PIN check.
 -->

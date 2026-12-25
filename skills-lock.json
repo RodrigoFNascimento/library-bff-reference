@@ -1,41 +1,11 @@
 {
   "version": 1,
   "skills": {
-    "clean-architecture": {
-      "source": "wondelai/skills",
-      "sourceType": "github",
-      "skillPath": "clean-architecture/SKILL.md",
-      "computedHash": "41bc54cd69d52698ca747529a148d971e23587cc872db58f715b59de95ef51e6"
-    },
-    "clean-code": {
-      "source": "wondelai/skills",
-      "sourceType": "github",
-      "skillPath": "clean-code/SKILL.md",
-      "computedHash": "af6b8adde1281493c8a55d5505efc739a2a5ed851ca467b7b6d35c2d2b2f9cea"
-    },
-    "csharp-docs": {
-      "source": "github/awesome-copilot",
-      "sourceType": "github",
-      "skillPath": "skills/csharp-docs/SKILL.md",
-      "computedHash": "93da3063bb770f13feec581efa3ff232c69a5a94b75cddfc4ad6e82909835cfe"
-    },
-    "documentation-writer": {
-      "source": "github/awesome-copilot",
-      "sourceType": "github",
-      "skillPath": "skills/documentation-writer/SKILL.md",
-      "computedHash": "ee53d65b163cd7eb953a930c95841cfe398cc2c0bd24c06508bbaa07c432be35"
-    },
     "domain-modeling": {
       "source": "mattpocock/skills",
       "sourceType": "github",
       "skillPath": "skills/engineering/domain-modeling/SKILL.md",
       "computedHash": "f377a1341e1b368833cfe5889ace3e61d7df48d7a9e5da9253dba75d062bbfbc"
-    },
-    "pragmatic-programmer": {
-      "source": "wondelai/skills",
-      "sourceType": "github",
-      "skillPath": "pragmatic-programmer/SKILL.md",
-      "computedHash": "ca808589ff9e63a264a3e174930e73b6e5e4a309af00d807e6c988fb9d5d289d"
     }
   }
 }

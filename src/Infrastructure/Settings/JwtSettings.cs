@@ -36,4 +36,12 @@ internal sealed class JwtSettings
     /// </summary>
     [ValidateObjectMembers]
     public CertificateSettings SigningCertificate { get; set; } = new();
+
+    /// <summary>
+    /// Paths of the public certificates, in PEM or DER, whose tokens are also accepted.
+    /// </summary>
+    /// <remarks>
+    /// Used to replace <see cref="SigningCertificate"/> without invalidating the tokens in use.
+    /// </remarks>
+    public string[] AdditionalPublicCertificates { get; set; } = [];
 }

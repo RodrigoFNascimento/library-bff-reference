@@ -1,30 +1,27 @@
 using Application.Models.Identity;
 using Application.Services.SigningKeys;
 using FluentResults;
-using Infrastructure.Settings;
-using Microsoft.Extensions.DependencyInjection;
 using Microsoft.IdentityModel.Tokens;
 using System.Security.Cryptography.X509Certificates;
 
 namespace Infrastructure.Services;
 
 /// <summary>
-/// Extracts the public key from the certificate that signs the access tokens.
+/// Extracts the public keys from the certificates whose access tokens are accepted.
 /// </summary>
 internal sealed class PublicSigningKeyProvider : IPublicSigningKeyProvider
 {
-    private readonly SigningCertificateProvider _certificateProvider;
+    private readonly AccessTokenKeyRing _keyRing;
 
-    public PublicSigningKeyProvider(
-        [FromKeyedServices(JwtSettings.SectionName)] SigningCertificateProvider certificateProvider) =>
-        _certificateProvider = certificateProvider;
+    public PublicSigningKeyProvider(AccessTokenKeyRing keyRing) => _keyRing = keyRing;
 
-    public Result<PublicSigningKey> GetPublicKey() =>
-        _certificateProvider.GetCertificate().Map(CreatePublicKey);
+    public Result<IReadOnlyList<PublicSigningKey>> GetPublicKeys() =>
+        _keyRing.GetCertificates().Map<IReadOnlyList<PublicSigningKey>>(certificates =>
+            [.. certificates.Select(CreatePublicKey)]);
 
     private static PublicSigningKey CreatePublicKey(X509Certificate2 certificate)
     {
-        // The provider accepts only certificates with an RSA key.
+        // The key ring accepts only certificates with an RSA key.
         using var publicKey = certificate.GetRSAPublicKey()!;
         var parameters = publicKey.ExportParameters(includePrivateParameters: false);
 

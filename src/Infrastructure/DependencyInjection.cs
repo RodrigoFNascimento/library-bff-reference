@@ -119,22 +119,22 @@ public static class DependencyInjection
                 new SigningCertificateProvider(
                     serviceProvider.GetRequiredService<IOptions<JwtSettings>>().Value.SigningCertificate,
                     serviceProvider.GetRequiredService<TimeProvider>()))
+            .AddSingleton<AccessTokenKeyRing>()
             .AddHealthChecks()
             .AddCheck<AccessTokenCertificateHealthCheck>("Access token certificate", tags: [ReadyHealthCheckTag]);
 
         // Reading the options at startup reveals an unusable certificate before the first request.
         services
             .AddOptionsWithValidateOnStart<JwtBearerOptions>(JwtBearerDefaults.AuthenticationScheme)
-            .Configure<IOptions<JwtSettings>, IServiceProvider>((options, jwtOptions, serviceProvider) =>
+            .Configure<IOptions<JwtSettings>, AccessTokenKeyRing>((options, jwtOptions, keyRing) =>
             {
                 var settings = jwtOptions.Value;
-                var getCertificateResult = serviceProvider
-                    .GetRequiredKeyedService<SigningCertificateProvider>(JwtSettings.SectionName)
-                    .GetCertificate();
+                var getCertificatesResult = keyRing.GetCertificates();
 
-                if (getCertificateResult.IsFailed)
+                if (getCertificatesResult.IsFailed)
                     throw new InvalidOperationException(
-                        $"The access tokens cannot be signed. {getCertificateResult.Errors[0].Message}");
+                        "The access tokens cannot be signed and validated. "
+                        + getCertificatesResult.Errors[0].Message);
 
                 // Keeps the original claim names, such as "sub".
                 options.MapInboundClaims = false;
@@ -144,7 +144,10 @@ public static class DependencyInjection
                     ValidAudience = settings.Audience,
                     ValidAlgorithms = [SecurityAlgorithms.RsaSha256],
                     ValidTypes = [AccessTokenIssuer.TokenType],
-                    IssuerSigningKey = new X509SecurityKey(getCertificateResult.Value),
+                    IssuerSigningKeys =
+                    [
+                        .. getCertificatesResult.Value.Select(certificate => new X509SecurityKey(certificate))
+                    ],
                     ClockSkew = TimeSpan.FromSeconds(30)
                 };
             });

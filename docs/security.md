@@ -58,7 +58,15 @@ The public key is in `/.well-known/jwks.json`, in the format of RFC 7517. The ap
 
 `Jwt:SigningCertificate` accepts the same options as the SSO certificate, but use a different certificate for each one. All instances must share it. With `UseEphemeral`, the key changes on each run and the tokens already issued stop being valid.
 
-Only one key is published at a time. Replacing the certificate therefore invalidates the access tokens in use, and the app must renew the sessions.
+### Replacing the signing certificate
+
+`Jwt:AdditionalPublicCertificates` lists the paths of public certificates, in PEM or DER, whose tokens are also accepted. Their keys are published in `/.well-known/jwks.json` too. With it, the certificate can be replaced without invalidating the tokens in use. Finish each step on all instances before starting the next:
+
+1. Add the public part of the new certificate to `Jwt:AdditionalPublicCertificates`. From here on, every instance accepts the tokens that the new one will sign.
+2. Point `Jwt:SigningCertificate` to the new certificate, and replace the path from step 1 with the public part of the old one.
+3. Wait for the last token signed by the old certificate to expire: `Jwt:LifetimeSeconds`, plus 30 seconds of tolerance. Then remove the old certificate from the list.
+
+If the private key was exposed, do not follow these steps: whoever has it can sign tokens for as long as the old certificate is accepted. Replace the certificate at once, without adding the old one to the list. The access tokens in use stop being valid, and the app must renew the sessions.
 
 ## SSO
 

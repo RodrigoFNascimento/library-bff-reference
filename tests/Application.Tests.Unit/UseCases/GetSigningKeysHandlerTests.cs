@@ -16,8 +16,8 @@ public sealed class GetSigningKeysHandlerTests
         // Arrange
         var key = new PublicSigningKey("key-1", "RS256", "modulus", "exponent");
         _provider
-            .GetPublicKey()
-            .Returns(key);
+            .GetPublicKeys()
+            .Returns(Result.Ok<IReadOnlyList<PublicSigningKey>>([key]));
 
         // Act
         var result = await HandleAsync();
@@ -31,7 +31,7 @@ public sealed class GetSigningKeysHandlerTests
     {
         // Arrange
         _provider
-            .GetPublicKey()
+            .GetPublicKeys()
             .Returns(new Error("certificate"));
 
         // Act

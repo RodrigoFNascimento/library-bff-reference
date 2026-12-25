@@ -1,4 +1,5 @@
 using Application.Models.Identity;
+using FluentResults;
 using Infrastructure.HealthChecks;
 using Infrastructure.Services;
 using Infrastructure.Settings;
@@ -42,7 +43,7 @@ public sealed class AccessTokenTests : IDisposable
     public async Task Issue_WhenMemberIsAuthenticated_ShouldBeVerifiableWithPublishedKey()
     {
         // Arrange
-        var publicKey = new PublicSigningKeyProvider(_certificateProvider).GetPublicKey().Value;
+        var publicKey = Assert.Single(GetPublicKeys().Value);
 
         // Act
         var token = _issuer.Issue(_member, SessionId).Value;
@@ -118,6 +119,13 @@ public sealed class AccessTokenTests : IDisposable
         Assert.Equal(HealthStatus.Healthy, before.Status);
         Assert.Equal(HealthStatus.Degraded, after.Status);
         Assert.True(_issuer.Issue(_member, SessionId).IsFailed);
-        Assert.True(new PublicSigningKeyProvider(_certificateProvider).GetPublicKey().IsFailed);
+        Assert.True(GetPublicKeys().IsFailed);
+    }
+
+    private Result<IReadOnlyList<PublicSigningKey>> GetPublicKeys()
+    {
+        using var keyRing = new AccessTokenKeyRing(_certificateProvider, Options.Create(new JwtSettings()));
+
+        return new PublicSigningKeyProvider(keyRing).GetPublicKeys();
     }
 }

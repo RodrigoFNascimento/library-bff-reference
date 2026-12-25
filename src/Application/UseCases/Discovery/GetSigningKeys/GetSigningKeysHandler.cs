@@ -15,5 +15,5 @@ internal sealed class GetSigningKeysHandler
     public Task<Result<GetSigningKeysResponse>> Handle(
         GetSigningKeysRequest request,
         CancellationToken cancellationToken) =>
-        Task.FromResult(_publicSigningKeyProvider.GetPublicKey().Map(key => new GetSigningKeysResponse([key])));
+        Task.FromResult(_publicSigningKeyProvider.GetPublicKeys().Map(keys => new GetSigningKeysResponse(keys)));
 }

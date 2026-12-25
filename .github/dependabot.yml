@@ -1,0 +1,43 @@
+version: 2
+
+updates:
+  - package-ecosystem: nuget
+    directory: /
+    schedule:
+      interval: monthly
+    ignore:
+      # The later versions have a commercial license.
+      - dependency-name: MediatR
+    groups:
+      # The version of aspire.cli, in dotnet-tools.json, must be changed by hand in the same pull request.
+      aspire:
+        patterns:
+          - "Aspire.*"
+      other-packages:
+        patterns:
+          - "*"
+        update-types:
+          - minor
+          - patch
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+
+  - package-ecosystem: docker
+    directories:
+      - /src/WebApi
+      - /tools/SimulatedApis
+    schedule:
+      interval: monthly
+    ignore:
+      # A new version of .NET changes the whole solution, not only the images.
+      - dependency-name: "dotnet/*"
+        update-types:
+          - version-update:semver-major
+
+  - package-ecosystem: docker-compose
+    directory: /
+    schedule:
+      interval: monthly

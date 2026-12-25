@@ -14,7 +14,7 @@ dotnet test
 dotnet format --verify-no-changes
 ```
 
-[Continuous integration](.github/workflows/ci.yml) runs these checks on every pull request and on every push to `main`, on Linux.
+[Continuous integration](.github/workflows/ci.yml) runs these checks on every pull request and on every push to `main`, on Linux. It also builds the Docker images. [Dependabot](.github/dependabot.yml) opens pull requests with dependency updates every month.
 
 Compiler warnings are treated as errors, except for NuGet vulnerability alerts, which must be evaluated when they appear.
 

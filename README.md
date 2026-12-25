@@ -94,7 +94,7 @@ To use this repository as a starting point, follow the [adaptation guide](docs/a
 
 ## Claude Code
 
-The repository is configured for [Claude Code](https://code.claude.com/docs): [`CLAUDE.md`](CLAUDE.md) gathers the general guidance, [`.claude/rules`](.claude/rules) contains rules applied according to the file being edited, and [`.claude/skills`](.claude/skills/README.md) contains skills for specific tasks. Two skills are the repository's own, one for integrating downstream APIs and another for reducing cognitive complexity; the others are third-party, under the MIT license.
+The repository is configured for [Claude Code](https://code.claude.com/docs): [`CLAUDE.md`](CLAUDE.md) gathers the general guidance, [`.claude/rules`](.claude/rules) contains rules applied according to the file being edited, and [`.claude/skills`](.claude/skills/README.md) contains skills for specific tasks. Most of them are the repository's own; the index lists the origin and license of the others.
 
 ## Structure
 
@@ -114,4 +114,4 @@ Everything is written in English: code, routes, JSON fields, messages, and docum
 
 ## License
 
-Use this repository for anything you want, with or without credit, under the [MIT-0 license](LICENSE). The third-party skills in `.claude/skills` keep their own licenses, listed in their [index](.claude/skills/README.md#licenses).
+Use this repository for anything you want, with or without credit, under the [MIT-0 license](LICENSE). Third-party skills in `.claude/skills` keep their own licenses, listed in their [index](.claude/skills/README.md#licenses).

@@ -5,7 +5,7 @@ description: "Use to implement or adapt selected operations of a downstream HTTP
 
 # Implement a downstream integration from OpenAPI
 
-Use this skill when the user asks to implement specific operations of a downstream API from its contract. The deliverable ends at the repository boundary: the `Application` port, the necessary internal models, the `Infrastructure` adapter and external models, the mapper, the composition, and the relevant tests. Do not implement use cases, BFF endpoints, or automated contract tests as part of this skill. An explicit broader request requires a separate flow for those parts.
+Use this skill when the user asks to implement specific operations of a downstream API from its contract. The deliverable ends at the repository boundary: the `Application` port, the necessary internal models, the `Infrastructure` adapter and external models, the mapper, the composition, and the relevant tests. Do not implement use cases, BFF endpoints, or automated contract tests as part of this skill. For a broader request, use [add-operation](../add-operation/SKILL.md) for those parts.
 
 ## Identify inputs and context
 

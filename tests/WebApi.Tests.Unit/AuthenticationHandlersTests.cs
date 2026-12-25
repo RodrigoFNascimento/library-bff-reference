@@ -1,3 +1,4 @@
+using Application.Messaging;
 using Application.Models.Identity;
 using Application.Reasons.Security;
 using Application.UseCases.Authentication.AuthenticateMember;
@@ -5,7 +6,6 @@ using Application.UseCases.Authentication.RefreshSession;
 using Application.UseCases.Authentication.RevokeSession;
 using Application.UseCases.Discovery.GetSigningKeys;
 using FluentResults;
-using MediatR;
 using Microsoft.AspNetCore.Http;
 using NSubstitute;
 using WebApi.Endpoints.Authentication.V1;

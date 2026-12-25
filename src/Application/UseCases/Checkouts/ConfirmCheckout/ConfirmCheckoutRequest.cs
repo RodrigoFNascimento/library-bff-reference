@@ -1,6 +1,6 @@
+using Application.Messaging;
 using Application.RequestPolicies;
 using FluentResults;
-using MediatR;
 
 namespace Application.UseCases.Checkouts.ConfirmCheckout;
 

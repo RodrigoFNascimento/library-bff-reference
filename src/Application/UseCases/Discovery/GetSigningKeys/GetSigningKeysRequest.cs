@@ -1,5 +1,5 @@
+using Application.Messaging;
 using FluentResults;
-using MediatR;
 
 namespace Application.UseCases.Discovery.GetSigningKeys;
 

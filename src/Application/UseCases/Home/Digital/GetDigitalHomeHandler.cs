@@ -1,8 +1,8 @@
+using Application.Messaging;
 using Application.Repositories;
 using Application.Services;
 using Application.Services.LibraryCards;
 using FluentResults;
-using MediatR;
 
 namespace Application.UseCases.Home.Digital;
 

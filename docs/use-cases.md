@@ -1,12 +1,18 @@
 # Use cases
 
-Each operation has a folder in `Application/UseCases` with three types: `Request`, `Handler`, and, when there is a return value, `Response`. MediatR delivers the request to the handler.
+Each operation has a folder in `Application/UseCases` with three types: `Request`, `Handler`, and, when there is a return value, `Response`. `ISender` delivers the request to the handler.
 
 Where to start reading:
 
 - `Loans/RenewLoan`: domain rule, PIN, and write.
 - `Home/Physical`: parallel aggregation with an optional source.
 - `Checkouts`: multi-step flow, completed with the PIN when required.
+
+## Request dispatcher
+
+The types in `Application/Messaging` deliver each request to its handler, through the behaviors. `AddApplication` finds and registers the handlers, so a new use case needs no registration. Each request must have exactly one handler; `DependencyInjectionTests` checks this.
+
+The dispatcher is the repository's own code because the later versions of MediatR, the usual library for this, have a commercial license, and the use cases need only a small part of it. It does not support notifications or streams.
 
 ## Behaviors
 
@@ -19,6 +25,8 @@ The behaviors wrap every handler, in this order, from outermost to innermost:
 | `RequiresPinBehavior` | Validates the PIN of requests that inherit from `RequiresPin` |
 
 To require a PIN in a new operation, just inherit from `RequiresPin`. There is no need to change the handler.
+
+The type constraints of a behavior decide which requests it applies to: the container skips it, without an error, for the others. `DependencyInjectionTests` checks the behaviors of every request, so update it when adding one.
 
 ## Aggregation and partial failure
 

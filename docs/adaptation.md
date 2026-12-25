@@ -7,7 +7,7 @@ This repository is a reference, not a framework. Copy what solves a problem in y
 | Piece | Keep it if | Otherwise |
 | --- | --- | --- |
 | Four layers | You have your own rules or several integrations | Use a single project |
-| MediatR and behaviors | There are policies common to many use cases | Inject the handlers directly |
+| Request dispatcher and behaviors | There are policies common to many use cases | Remove `Application/Messaging` and inject the handlers directly |
 | HTTP resilience | There are network dependencies | Remove `ExternalApis` |
 | Login, refresh, and logout endpoints | The only client is your own app | Use OAuth 2.1 with your identity provider and validate its tokens |
 | JWKS | Another application validates the token | Remove the `Discovery` folders |
@@ -16,8 +16,6 @@ This repository is a reference, not a framework. Copy what solves a problem in y
 | App version validation | The client is an installed app | Remove the filter |
 | Redis | There is more than one instance | Use the in-memory cache |
 | Aspire | You want to start all the pieces together and see their telemetry locally | Remove `tools/AppHost`, `aspire.config.json`, and the `aspire.cli` tool |
-
-MediatR is pinned to version 12.5.0, the last one before the change to a commercial license. Evaluate the license before updating. Dependabot also ignores the later versions, in [`dependabot.yml`](../.github/dependabot.yml).
 
 ## Replacing the domain
 

@@ -1,6 +1,6 @@
+using Application.Messaging;
 using Application.UseCases.Authentication.RefreshSession;
 using FluentResults.HttpMapping.Execution;
-using MediatR;
 
 namespace WebApi.Endpoints.Authentication.V1.Refresh;
 

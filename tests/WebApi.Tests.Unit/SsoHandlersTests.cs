@@ -1,5 +1,5 @@
+using Application.Messaging;
 using Application.UseCases.Sso.IssueEbookPartnerToken;
-using MediatR;
 using NSubstitute;
 using System.Security.Claims;
 using HttpHandler = WebApi.Endpoints.Sso.V1.IssueEbookPartnerToken.IssueEbookPartnerTokenHandler;

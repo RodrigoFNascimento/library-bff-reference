@@ -1,6 +1,6 @@
+using Application.Messaging;
 using Application.UseCases.Authentication.AuthenticateMember;
 using FluentResults.HttpMapping.Execution;
-using MediatR;
 
 namespace WebApi.Endpoints.Authentication.V1.Login;
 

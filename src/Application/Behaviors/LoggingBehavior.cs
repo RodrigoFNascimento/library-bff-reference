@@ -1,6 +1,6 @@
+using Application.Messaging;
 using Application.Reasons;
 using FluentResults;
-using MediatR;
 using Microsoft.Extensions.Logging;
 
 namespace Application.Behaviors;

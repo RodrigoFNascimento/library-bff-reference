@@ -1,8 +1,8 @@
 using Application.Constants;
+using Application.Messaging;
 using Application.Reasons;
 using FluentResults;
 using FluentResults.HttpMapping.Execution;
-using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using System.ComponentModel;
 using System.ComponentModel.DataAnnotations;

@@ -1,7 +1,7 @@
+using Application.Messaging;
 using Application.Reasons;
 using Application.Services.SpanEnricher;
 using FluentResults;
-using MediatR;
 
 namespace Application.Behaviors;
 

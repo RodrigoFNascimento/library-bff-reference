@@ -43,7 +43,20 @@ The detailed rules are in [`CLAUDE.md`](CLAUDE.md) and [`.claude/rules`](.claude
 
 Each commit must contain a single logical change, with the related tests and documentation. Do not mix functional changes with unrelated formatting or refactoring.
 
-Use a short sentence, with a present-tense verb, that describes the effect of the change: `Adds hold cancellation`. If the reason is not evident, explain it in the message body.
+Follow [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/). After the type, use a short imperative sentence, in lowercase and without a final period, that describes the effect of the change: `feat: add hold cancellation`. If the reason is not evident, explain it in the message body.
+
+Use one of these types:
+
+- `feat`: new behavior.
+- `fix`: correction of a defect.
+- `refactor`: code change that preserves the behavior.
+- `test`: change only in the tests.
+- `docs`: change only in the documentation, including the guidance for contributors and agents.
+- `build`: dependencies, build, and local orchestration.
+- `ci`: continuous integration.
+- `chore`: other maintenance that does not change the behavior.
+
+Mark an incompatible change with `!` after the type and explain it in a `BREAKING CHANGE:` footer.
 
 ## Pull requests
 
